@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TROZO">
+<title>TROZO — 20 PUNCTUM</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#050505;--card:#0B0B0B;--card2:#111111;--line:#262626;--text:#FFFFFF;--muted:#9A9A9A;--red:#E10600;--cyan:#E10600;--mag:#E10600;--green:#E10600;--amber:#E10600}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:18px;line-height:1.55}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%)}
+header{position:sticky;top:0;z-index:5;background:rgba(5,5,5,.97);border-bottom:2px solid var(--red);padding:16px 16px 12px}
+h1{margin:0;font-size:40px;font-weight:900;letter-spacing:.02em;line-height:.95}
+h1::after{content:" / DISCIPLINA";font-size:13px;letter-spacing:.22em;color:var(--red);font-weight:800}
+h1 span{color:var(--cyan)}
+.sub{color:var(--muted);font-size:15px;margin-top:6px}
+main{max-width:680px;margin:0 auto;padding:16px 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 18px;margin-bottom:16px;box-shadow:0 0 0 1px #000,0 18px 40px rgba(0,0,0,.6)}
+.score-wrap{display:flex;gap:18px;align-items:center}
+.ring{width:136px;height:136px;min-width:136px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(var(--red) var(--p,0%),#1C1C1C 0);position:relative;box-shadow:0 0 32px rgba(225,6,0,.22)}
+.ring::before{content:"";position:absolute;inset:10px;background:var(--card);border-radius:50%}
+.ring b,.ring small{position:relative;z-index:1}
+.ring b{font-size:48px;line-height:1;font-weight:900}
+.ring{transition:box-shadow .6s ease}
+.ring small{font-size:15px;color:var(--muted)}
+.score-text{flex:1}
+.score-text .big{font-size:22px;font-weight:800}
+.score-text p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.bar{height:14px;background:#1C1C1C;border-radius:0;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--red);width:0%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.nav button,.btn{font-size:18px;font-weight:700;padding:12px 16px;min-height:52px;border-radius:6px;border:1px solid #3A3A3A;background:var(--card2);color:var(--text);cursor:pointer}
+.nav .date{font-size:20px;font-weight:800;text-align:center}
+.nav input[type=date]{font-size:17px;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--text);max-width:170px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;font-size:18px;font-weight:800;padding:14px 8px;min-height:54px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.task{display:flex;gap:14px;align-items:center;padding:16px 12px;border-bottom:1px solid var(--line);cursor:pointer;min-height:64px}
+.task:last-child{border-bottom:0}
+.task input{width:32px;height:32px;min-width:32px;accent-color:var(--red);cursor:pointer}
+.task .n{color:var(--muted);font-size:16px;min-width:28px}
+.task .t{flex:1;font-size:19px}
+.task.done .t{color:var(--muted);text-decoration:line-through}
+.task .pt{font-size:16px;color:var(--red);font-weight:800}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:20px;margin:18px 0 8px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.stat b{font-size:32px;display:block;line-height:1.1;font-weight:900}
+.stat span{color:var(--muted);font-size:15px}
+.hist-row{display:flex;gap:12px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.hist-row .d{font-size:17px;min-width:108px}
+.hist-row .mini{flex:1;height:12px;background:#1C1C1C;border-radius:0;overflow:hidden}
+.hist-row .mini i{display:block;height:100%;background:var(--red)}
+.hist-row b{font-size:18px;min-width:110px;text-align:right}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.heat div{aspect-ratio:1;border-radius:4px;background:#1C1C1C;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted)}
+.heat div[data-s="1"]{background:#2E0A0A;color:#fff}
+.heat div[data-s="2"]{background:#6E0E0E;color:#fff}
+.heat div[data-s="3"]{background:#B30500;color:#fff}
+.heat div[data-s="4"]{background:var(--red);color:#fff;font-weight:900}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1;min-width:140px}
+input.txt{width:100%;font-size:18px;padding:13px 14px;margin-bottom:10px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
+.note{color:var(--muted);font-size:15px}
+.quote-card{border-left:4px solid var(--red)}
+.quote-label{font-size:14px;letter-spacing:.22em;color:var(--red);font-weight:800}
+.quote-jp{font-size:23px;font-weight:800;line-height:1.5;margin:10px 0 8px}
+.quote-en{font-size:16px;color:var(--muted);line-height:1.5}
+.quote-by{font-size:15px;color:var(--red);font-weight:700;margin-top:8px}
+.advice-card{border-left:4px solid var(--red)}
+.advice-text{font-size:23px;font-weight:800;line-height:1.5;margin:10px 0 6px}
+.advice-sub{font-size:16px;color:var(--muted)}
+.target-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.target-row label{flex:1;font-size:17px}
+.target-row input{width:90px;font-size:19px;font-weight:800;padding:10px;text-align:center;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
+.motto{color:var(--red);font-size:15px;font-weight:800;letter-spacing:.12em;margin-top:4px}
+.hidden{display:none}
+footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>TROZO</h1>
+  <div class="sub">20個のタスク × 1 PUNCTUM ＝ 1日20 PUNCTUM。オフラインで使えます。</div>
+  <div class="motto">DAY ONE, OR ONE DAY.</div>
+</header>
+<main>
+  <div class="card quote-card">
+    <div class="quote-label">今日の名言 — TODAY'S WORDS</div>
+    <div class="quote-jp" id="quoteJp">—</div>
+    <div class="quote-en" id="quoteEn"></div>
+    <div class="quote-by" id="quoteBy"></div>
+  </div>
+
+  <div class="card advice-card">
+    <div class="quote-label">TROZOから一言</div>
+    <div class="advice-text" id="adviceText">—</div>
+    <div class="advice-sub" id="adviceSub"></div>
+  </div>
+
+  <div class="card">
+    <div class="score-wrap">
+      <div class="ring" id="ring"><b id="scoreBig">0</b><small>/ 20 PUNCTUM</small></div>
+      <div class="score-text">
+        <div class="big" id="scoreMsg">今日はまだこれからです</div>
+        <p id="scoreSub">チェックを入れると、1個につき1 PUNCTUM入ります。</p>
+        <div class="bar"><i id="barFill"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button id="prevBtn" aria-label="前の日">‹ 前日</button>
+    <div><div class="date" id="dateLabel">—</div><input type="date" id="dateInput"></div>
+    <button id="nextBtn" aria-label="次の日">翌日 ›</button>
+  </div>
+
+  <div class="tabs">
+    <button id="tabToday" class="on">今日のチェック</button>
+    <button id="tabStats">記録・データ</button>
+    <button id="tabTasks">タスク編集</button>
+  </div>
+
+  <section id="viewToday" class="card">
+    <h2>今日の20個</h2>
+    <div id="taskList"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="todayBtn">今日に戻る</button>
+      <button class="btn" id="clearDayBtn">この日をリセット</button>
+    </div>
+    <p class="note">タップでチェックのオン・オフができます。昨日の分も、日付を変えればあとから付けられます。</p>
+  </section>
+
+  <section id="viewStats" class="card hidden">
+    <h2>記録・ビッグデータ</h2>
+    <div class="stat-grid">
+      <div class="stat"><b id="st7">—</b><span>直近7日の平均</span></div>
+      <div class="stat"><b id="st30">—</b><span>直近30日の平均</span></div>
+      <div class="stat"><b id="stBest">—</b><span>最高 PUNCTUM</span></div>
+      <div class="stat"><b id="stStreak">—</b><span>記録が続いた日数</span></div>
+    </div>
+    <h3>直近35日のヒートマップ</h3>
+    <div class="heat" id="heat"></div>
+    <p class="note">色が濃いほどPUNCTUMが高い日です。タップすると、その日のチェックが見られます。</p>
+    <h3>最近の記録</h3>
+    <div id="history"></div>
+    <h3>目標 PUNCTUM</h3>
+    <div class="target-row"><label>1日の目標</label><input type="number" id="targetDaily" min="1" max="20" value="15"><span>PUNCTUM</span></div>
+    <div class="target-row"><label>1週間の目標平均</label><input type="number" id="targetWeekly" min="1" max="20" value="15"><span>PUNCTUM</span></div>
+    <div class="row"><button class="btn" id="saveTargetBtn">目標を保存する</button></div>
+    <p class="note" id="targetMsg"></p>
+    <h3>今週の進み具合</h3>
+    <div class="stat-grid">
+      <div class="stat"><b id="wkAvg">—</b><span>今週の平均（月〜日）</span></div>
+      <div class="stat"><b id="wkTotal">—</b><span>今週の合計 PUNCTUM</span></div>
+    </div>
+    <p class="note" id="wkNote"></p>
+    <h3>データの書き出し・読み込み</h3>
+    <div class="row">
+      <button class="btn" id="csvBtn">CSVで書き出す</button>
+      <button class="btn" id="jsonBtn">バックアップ(JSON)</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="importBtn">バックアップを読み込む</button>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    </div>
+    <p class="note">CSVは「日付,PUNCTUM,タスク1〜20(0/1)」の形です。表計算アプリで開けます。データはこの端末の中だけに保存されます。ホーム画面から削除すると消えますので、ときどきバックアップを取ってください。</p>
+  </section>
+
+  <section id="viewTasks" class="card hidden">
+    <h2>20個のタスクを編集</h2>
+    <p class="note">名前を変えても、過去のPUNCTUMは変わりません。20個すべて埋めてください。</p>
+    <div id="taskEditor"></div>
+    <div class="row"><button class="btn" id="saveTasksBtn">タスク名を保存する</button></div>
+    <p class="note" id="taskMsg"></p>
+  </section>
+
+  <footer>通信は初回の読み込みだけ。2回目以降はギガを使いません。</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var KEY="trozo.v1";
+var DEFAULT_TASKS=["家族に優しく", "22時半に就寝", "すぐ風呂へ", "歯磨き・洗顔", "整理整頓", "次の日の準備", "読書15分以上", "日記", "薬を21時半に飲む", "朝食30分 ブルーライト禁止", "ランニング or 筋トレ", "しこらない", "YouTube X インスタ 漫画ロウ 全て禁止", "おやつ・デザート×", "新たな挑戦をする", "遅刻×", "理系 2.5時間（休日4時間）", "英語 1時間（休日2時間）", "1日5時間の勉強（休日10時間）", "スマホ1時間以内"];
+function todayStr(d){ d=d||new Date(); var m=("0"+(d.getMonth()+1)).slice(-2), dd=("0"+d.getDate()).slice(-2); return d.getFullYear()+"-"+m+"-"+dd; }
+function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s && Array.isArray(s.tasks) && s.tasks.length===20 && s.days){ if(!s.target) s.target={daily:15, weeklyAvg:15}; return s; } }catch(e){} return {tasks:DEFAULT_TASKS.slice(), days:{}, target:{daily:15, weeklyAvg:15}}; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+var state=load();
+var current=todayStr();
+var view="today";
+const QUOTES=[{"q": "ハングリーであれ、愚かであれ。", "en": "Stay hungry, stay foolish.", "a": "スティーブ・ジョブズ", "e": "Steve Jobs"}, {"q": "世界を変えられると思うほどクレイジーな人こそ、世界を変える。", "en": "The people who are crazy enough to think they can change the world, are the ones who do.", "a": "スティーブ・ジョブズ", "e": "Steve Jobs"}, {"q": "想像力は知識よりも大切だ。", "en": "Imagination is more important than knowledge.", "a": "アルベルト・アインシュタイン", "e": "Albert Einstein"}, {"q": "私は失敗していない。うまくいかない方法を1万通り見つけただけだ。", "en": "I have not failed. I've just found 10,000 ways that won't work.", "a": "トーマス・エジソン", "e": "Thomas Edison"}, {"q": "天才とは、1%のひらめきと99%の努力である。", "en": "Genius is one percent inspiration and ninety-nine percent perspiration.", "a": "トーマス・エジソン", "e": "Thomas Edison"}, {"q": "成功は終わりではなく、失敗は致命的ではない。大切なのは続ける勇気だ。", "en": "Success is not final, failure is not fatal: it is the courage to continue that counts.", "a": "ウィンストン・チャーチル", "e": "Winston Churchill"}, {"q": "何者であれ、良い者であれ。", "en": "Whatever you are, be a good one.", "a": "エイブラハム・リンカーン", "e": "Abraham Lincoln"}, {"q": "あなたが見たいと思う変化に、あなた自身がなりなさい。", "en": "Be the change that you wish to see in the world.", "a": "マハトマ・ガンジー", "e": "Mahatma Gandhi"}, {"q": "何事も、成し遂げるまでは不可能に思える。", "en": "It always seems impossible until it's done.", "a": "ネルソン・マンデラ", "e": "Nelson Mandela"}, {"q": "私たち皆が大きなことをできるわけではない。しかし、小さなことを大きな愛をもってできる。", "en": "Not all of us can do great things. But we can do small things with great love.", "a": "マザー・テレサ", "e": "Mother Teresa"}, {"q": "人生は大胆な冒険か、さもなくば何もない。", "en": "Life is either a daring adventure or nothing at all.", "a": "ヘレン・ケラー", "e": "Helen Keller"}, {"q": "一人では少ししかできないが、共にすれば多くができる。", "en": "Alone we can do so little; together we can do so much.", "a": "ヘレン・ケラー", "e": "Helen Keller"}, {"q": "夢はすべて叶う。追いかける勇気があれば。", "en": "All our dreams can come true, if we have the courage to pursue them.", "a": "ウォルト・ディズニー", "e": "Walt Disney"}, {"q": "始める方法は、話すのをやめて行動することだ。", "en": "The way to get started is to quit talking and begin doing.", "a": "ウォルト・ディズニー", "e": "Walt Disney"}, {"q": "できると思うか、できないと思うか。どちらも正しい。", "en": "Whether you think you can or you think you can't – you're right.", "a": "ヘンリー・フォード", "e": "Henry Ford"}, {"q": "失敗は、もっと賢くやり直す機会にすぎない。", "en": "Failure is simply the opportunity to begin again, this time more intelligently.", "a": "ヘンリー・フォード", "e": "Henry Ford"}, {"q": "失敗は選択肢だ。失敗していなければ、十分に革新していない。", "en": "Failure is an option here. If things are not failing, you are not innovating enough.", "a": "イーロン・マスク", "e": "Elon Musk"}, {"q": "重要なことなら、勝算がなくてもやるべきだ。", "en": "When something is important enough, you do it even if the odds are not in your favor.", "a": "イーロン・マスク", "e": "Elon Musk"}, {"q": "実験の数を2倍にすれば、発明も2倍になる。", "en": "If you double the number of experiments you double your inventiveness.", "a": "ジェフ・ベゾス", "e": "Jeff Bezos"}, {"q": "速く動いて、壊せ。", "en": "Move fast and break things.", "a": "マーク・ザッカーバーグ", "e": "Mark Zuckerberg"}, {"q": "憧れるのをやめましょう。", "en": "Let's stop admiring them.", "a": "大谷翔平", "e": "Shohei Ohtani"}, {"q": "君の愛が僕を強くし、君の憎しみが僕を止められなくする。", "en": "Your love makes me strong, your hate makes me unstoppable.", "a": "クリスティアーノ・ロナウド", "e": "Cristiano Ronaldo"}, {"q": "一夜にして成功するのに、17年と114日かかった。", "en": "It took me 17 years and 114 days to become an overnight success.", "a": "リオネル・メッシ", "e": "Lionel Messi"}, {"q": "人生で恐れるものは何もない。理解すべきものがあるだけだ。", "en": "Nothing in life is to be feared, it is only to be understood.", "a": "マリー・キュリー", "e": "Marie Curie"}, {"q": "生き残るのは最も強い者でも賢い者でもなく、変化に最も適応できる者だ。", "en": "It is not the strongest of the species that survives, nor the most intelligent, but the one most responsive to change.", "a": "チャールズ・ダーウィン", "e": "Charles Darwin"}, {"q": "失敗を恐れてはいけない。成功する唯一の方法だ。", "en": "You can't be afraid to fail. It's the only way you succeed.", "a": "レブロン・ジェームズ", "e": "LeBron James"}, {"q": "変化は、誰か他の人を待っていては来ない。", "en": "Change will not come if we wait for some other person or some other time.", "a": "バラク・オバマ", "e": "Barack Obama"}, {"q": "なぜ生きるかを知る者は、ほとんどいかなる「いかに」にも耐えられる。", "en": "He who has a why to live can bear almost any how.", "a": "フリードリヒ・ニーチェ", "e": "Friedrich Nietzsche"}, {"q": "私たちを殺さないものは、私たちを強くする。", "en": "That which does not kill us makes us stronger.", "a": "フリードリヒ・ニーチェ", "e": "Friedrich Nietzsche"}, {"q": "世界を変えているなら、大事なことに取り組んでいる。", "en": "If you're changing the world, you're working on important things.", "a": "ラリー・ペイジ", "e": "Larry Page"}, {"q": "今日は辛く、明日はもっと辛い。でも明後日には太陽が昇る。", "en": "Today is hard, tomorrow will be worse, but the day after tomorrow will be sunshine.", "a": "ジャック・マー", "e": "Jack Ma"}, {"q": "登りたい山を決める。これで人生の半分が決まる。", "en": "Decide the mountain you want to climb. That decides half of your life.", "a": "孫正義", "e": "Masayoshi Son"}, {"q": "失敗を勲章として身につけろ。", "en": "Wear your failure as a badge of honor.", "a": "サンダー・ピチャイ", "e": "Sundar Pichai"}, {"q": "この業界は伝統を尊ばない。革新だけを尊ぶ。", "en": "Our industry does not respect tradition. It only respects innovation.", "a": "サティア・ナデラ", "e": "Satya Nadella"}, {"q": "恐れ知らずとは、怖くても飛び込むことだ。", "en": "I think fearless is having fears but jumping anyway.", "a": "テイラー・スウィフト", "e": "Taylor Swift"}, {"q": "力は与えられるものじゃない。奪い取るものだ。", "en": "Power is not given to you. You have to take it.", "a": "ビヨンセ", "e": "Beyoncé"}, {"q": "先に進む秘訣は、始めることだ。", "en": "The secret of getting ahead is getting started.", "a": "マーク・トウェイン", "e": "Mark Twain"}, {"q": "20年後、やったことより、やらなかったことに後悔する。", "en": "Twenty years from now you will be more disappointed by the things that you didn't do than by the ones you did do.", "a": "マーク・トウェイン", "e": "Mark Twain"}, {"q": "自分らしくあれ。他の誰かはすでにいる。", "en": "Be yourself; everyone else is already taken.", "a": "オスカー・ワイルド", "e": "Oscar Wilde"}, {"q": "最も勇気ある行為は、自分で考えること。声に出して。", "en": "The most courageous act is still to think for yourself. Aloud.", "a": "ココ・シャネル", "e": "Coco Chanel"}, {"q": "不可能はない。その言葉自体が「私は可能」と言っている。", "en": "Nothing is impossible, the word itself says 'I'm possible'!", "a": "オードリー・ヘプバーン", "e": "Audrey Hepburn"}, {"q": "トレーニングの毎分が嫌だった。でも「やめるな。今苦しめば、残りの人生を王者として生きられる」と言い聞かせた。", "en": "I hated every minute of training, but I said, 'Don't quit. Suffer now and live the rest of your life as a champion.'", "a": "モハメド・アリ", "e": "Muhammad Ali"}, {"q": "私は9000本以上のシュートを外し、300試合近く負け、決勝シュートを26回外した。何度も失敗した。だからこそ成功した。", "en": "I've missed more than 9000 shots in my career. I've lost almost 300 games. 26 times, I've been trusted to take the game winning shot and missed. I've failed over and over and over again in my life. And that is why I succeed.", "a": "マイケル・ジョーダン", "e": "Michael Jordan"}, {"q": "失敗は受け入れられる。誰でも失敗する。でも、挑戦しないことは受け入れられない。", "en": "I can accept failure, everyone fails at something. But I can't accept not trying.", "a": "マイケル・ジョーダン", "e": "Michael Jordan"}, {"q": "1万種類の蹴りを1回ずつ練習した男は恐れない。1つの蹴りを1万回練習した男を恐れる。", "en": "I fear not the man who has practiced 10,000 kicks once, but I fear the man who has practiced one kick 10,000 times.", "a": "ブルース・リー", "e": "Bruce Lee"}, {"q": "水になれ、友よ。", "en": "Be water, my friend.", "a": "ブルース・リー", "e": "Bruce Lee"}, {"q": "最も不満な顧客こそ、最大の学びの源だ。", "en": "Your most unhappy customers are your greatest source of learning.", "a": "ビル・ゲイツ", "e": "Bill Gates"}, {"q": "最高の投資は、自分への投資だ。", "en": "The best investment you can make is in yourself.", "a": "ウォーレン・バフェット", "e": "Warren Buffett"}, {"q": "最大の冒険は、夢の人生を生きることだ。", "en": "The biggest adventure you can take is to live the life of your dreams.", "a": "オプラ・ウィンフリー", "e": "Oprah Winfrey"}, {"q": "何かで失敗せずに生きることはできない。失敗を避けて生きるなら、生きていないのと同じだ。", "en": "It is impossible to live without failing at something, unless you live so cautiously that you might as well not have lived at all.", "a": "J.K.ローリング", "e": "J. K. Rowling"}, {"q": "人生がいかに困難に見えても、必ずできること、成功できることがある。", "en": "However difficult life may seem, there is always something you can do and succeed at.", "a": "スティーヴン・ホーキング", "e": "Stephen Hawking"}, {"q": "一人の子ども、一人の教師、一冊の本、一本のペンが世界を変えられる。", "en": "One child, one teacher, one book, one pen can change the world.", "a": "マララ・ユスフザイ", "e": "Malala Yousafzai"}, {"q": "世界を良くし始めるのに、誰も一瞬たりとも待つ必要がないなんて、なんと素晴らしいことだろう。", "en": "How wonderful it is that nobody need wait a single moment before starting to improve the world.", "a": "アンネ・フランク", "e": "Anne Frank"}, {"q": "最も暗い夜も終わり、太陽は昇る。", "en": "Even the darkest night will end and the sun will rise.", "a": "ヴィクトル・ユゴー", "e": "Victor Hugo"}, {"q": "計画のない目標は、ただの願いだ。", "en": "A goal without a plan is just a wish.", "a": "アントワーヌ・ド・サン＝テグジュペリ", "e": "Antoine de Saint-Exupéry"}, {"q": "完璧とは、付け加えるものがなくなったときではなく、取り除くものがなくなったときに達成される。", "en": "Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.", "a": "アントワーヌ・ド・サン＝テグジュペリ", "e": "Antoine de Saint-Exupéry"}, {"q": "すべての子どもは芸術家だ。問題は、大人になっても芸術家でいられるかどうかだ。", "en": "Every child is an artist. The problem is how to remain an artist once we grow up.", "a": "パブロ・ピカソ", "e": "Pablo Picasso"}, {"q": "行動は、すべての成功の基礎となる鍵だ。", "en": "Action is the foundational key to all success.", "a": "パブロ・ピカソ", "e": "Pablo Picasso"}, {"q": "気に入らないことがあれば変えなさい。変えられないなら、自分の態度を変えなさい。", "en": "If you don't like something, change it. If you can't change it, change your attitude.", "a": "マヤ・アンジェロウ", "e": "Maya Angelou"}, {"q": "私たちの人生の目的は、幸せになることだ。", "en": "The purpose of our lives is to be happy.", "a": "ダライ・ラマ", "e": "14th Dalai Lama"}, {"q": "成功は偶然じゃない。成功は選択だ。", "en": "Success is not an accident, success is actually a choice.", "a": "ステフィン・カリー", "e": "Stephen Curry"}, {"q": "9秒走るために4年鍛えた。2か月で結果が出ないと諦める人もいる。", "en": "I trained four years to run nine seconds, and people give up when they don't see results in two months.", "a": "ウサイン・ボルト", "e": "Usain Bolt"}, {"q": "一番大事なのは、人を鼓舞すること。", "en": "The most important thing is to try and inspire people so that they can be great in whatever they want to do.", "a": "コービー・ブライアント", "e": "Kobe Bryant"}, {"q": "チャンピオンは勝ちの数じゃ決まらない。倒れたとき、どう立ち上がるかで決まる。", "en": "I really think a champion is defined not by their wins but by how they can recover when they fall.", "a": "セリーナ・ウィリアムズ", "e": "Serena Williams"}, {"q": "小さいことを積み重ねることが、とんでもないところへ行くただひとつの道", "en": "Steadily accumulating small things is the only way to get somewhere extraordinary.", "a": "イチロー", "e": "Ichiro Suzuki"}, {"q": "初日か、いつかやる日か。", "en": "Day one, or one day.", "a": "", "e": ""}];
+function quoteFor(d){ var start=new Date(d.getFullYear(),0,0); var idx=(Math.floor((d-start)/86400000)-1)%QUOTES.length; if(idx<0) idx+=QUOTES.length; return QUOTES[idx]; }
+function renderQuote(){ var q=quoteFor(new Date(current+"T12:00:00")); document.getElementById("quoteJp").textContent="\u201C"+q.q+"\u201D"; document.getElementById("quoteEn").textContent=q.en; document.getElementById("quoteBy").textContent=q.a?("— "+q.a+" / "+q.e):""; }
+function scoreOf(date){ var a=state.days[date]||[]; var n=0; for(var i=0;i<20;i++) if(a[i]) n++; return n; }
+function fmt(date){ var p=date.split("-"); return Number(p[1])+"月"+Number(p[2])+"日"; }
+function weekday(date){ return ["日","月","火","水","木","金","土"][new Date(date+"T12:00:00").getDay()]; }
+function msgFor(n){ if(n===20) return "満点です。完璧な1日です"; if(n>=15) return "とても良い1日です"; if(n>=10) return "半分を超えました"; if(n>=5) return "ここから積み上げましょう"; if(n>=1) return "1 PUNCTUMから始まりました"; return "今日はまだこれからです"; }
+
+
+function isHoliday(dateStr){ var d=new Date(dateStr+"T12:00:00"); var day=d.getDay(); if(day===0) return true; if(day===6) return false; var h=["2026-11-03","2026-11-23","2026-12-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-20","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23"]; return h.indexOf(dateStr)>=0; }
+function studyTargetToday(){ return isHoliday(current)?"休日なので理系4時間・英語2時間・合計10時間です。":"平日なので理系2.5時間・英語1時間・合計5時間です。"; }
+function weekDates(){ var now=new Date(); var day=(now.getDay()+6)%7; var mon=new Date(now); mon.setDate(now.getDate()-day); var out=[]; for(var i=0;i<7;i++){ var d=new Date(mon); d.setDate(mon.getDate()+i); out.push(todayStr(d)); } return out; }
+function weeklyAvg(){ var vals=[]; weekDates().forEach(function(d){ if(state.days[d]) vals.push(scoreOf(d)); }); if(!vals.length) return null; var s=0; vals.forEach(function(v){s+=v;}); return {avg:s/vals.length, total:s, days:vals.length}; }
+function renderAdvice(){
+  var n=scoreOf(current); var isToday=current===todayStr();
+  var tgt=state.target||{daily:15, weeklyAvg:15};
+  var arr=state.days[current]||[]; var rem=[]; state.tasks.forEach(function(task,i){ if(!arr[i]) rem.push(task); });
+  var hour=new Date().getHours();
+  var sleepTask=null; state.tasks.forEach(function(task,i){ if(task.indexOf("寝")>=0 && !arr[i]) sleepTask=task; });
+  var wk=weeklyAvg();
+  var main="", sub="";
+  if(n>=20){ main="満点です。今日は完璧に規律を守りました。"; sub="20 PUNCTUM、すべて取りました。"; }
+  else if(isToday && sleepTask && hour>=22){ main="今日は早く寝よう！"; sub="「"+sleepTask+"」が残っています。"; }
+  else if(isToday && sleepTask && hour>=21){ main="そろそろ寝る時間です。"; sub="「"+sleepTask+"」が残っています。"; }
+  else if(n>=tgt.daily){ main="目標達成です。この調子で明日もいきましょう。"; sub=n+" PUNCTUMで、1日の目標"+tgt.daily+" PUNCTUMを超えました。"; }
+  else if(n>=tgt.daily-2 && n>0){ main="あともう少し！"; sub="あと"+(tgt.daily-n)+" PUNCTUMで、今日の目標"+tgt.daily+" PUNCTUMです。"; }
+  else if(wk && wk.avg < tgt.weeklyAvg){ main="今週の平均は "+wk.avg.toFixed(1)+" PUNCTUMです。"; sub="1週間の目標平均は"+tgt.weeklyAvg+" PUNCTUM。今日あと"+(tgt.weeklyAvg-n)+" PUNCTUM取れば、平均に近づきます。"; }
+  else if(n===0 && hour>=12){ main="まだ0 PUNCTUMです。"; sub="残り"+rem.length+"個です。"; }
+  else if(n>=10){ main="半分を超えました。"; sub="残り"+rem.length+"個です。"; }
+  else if(n>=1){ main="積み上がっています。"; sub="残り"+rem.length+"個です。"; }
+  else { main="今日はまだこれからです。"; sub="残り"+rem.length+"個です。"; }
+  if(isHoliday(current)){ sub=sub+" 今日は休日です。勉強は合計10時間です。"; } else { sub=sub+" 今日は平日です。勉強は合計5時間です。"; }
+  document.getElementById("adviceText").textContent=main;
+  document.getElementById("adviceSub").textContent=sub;
+}
+function renderWeekly(){
+  var wk=weeklyAvg(); var tgt=state.target||{daily:15, weeklyAvg:15};
+  document.getElementById("wkAvg").textContent=wk?wk.avg.toFixed(1)+" PUNCTUM":"—";
+  document.getElementById("wkTotal").textContent=wk?wk.total+" PUNCTUM":"—";
+  document.getElementById("wkNote").textContent=wk?("今週は"+wk.days+"日記録しています。目標平均"+tgt.weeklyAvg+" PUNCTUMまで、あと"+Math.max(0,(tgt.weeklyAvg-wk.avg)).toFixed(1)+" PUNCTUMです。"):"今週はまだ記録がありません。";
+  var td=document.getElementById("targetDaily"); if(td && document.activeElement!==td) td.value=tgt.daily;
+  var tw=document.getElementById("targetWeekly"); if(tw && document.activeElement!==tw) tw.value=tgt.weeklyAvg;
+}
+function render(){
+  renderQuote();
+  renderAdvice();
+  renderWeekly();
+  var isToday = current===todayStr();
+  document.getElementById("dateLabel").textContent = fmt(current)+"（"+weekday(current)+"）"+(isToday?"・今日":"");
+  document.getElementById("dateInput").value=current;
+  var n=scoreOf(current);
+  document.getElementById("scoreBig").textContent=n;
+  document.getElementById("scoreMsg").textContent=msgFor(n);
+  document.getElementById("scoreSub").textContent=n+" / 20 PUNCTUM ・ 残り"+(20-n)+"個";
+  document.getElementById("ring").style.setProperty("--p",(n/20*100)+"%");
+  document.getElementById("barFill").style.width=(n/20*100)+"%";
+  var list=document.getElementById("taskList"); list.innerHTML="";
+  var arr=state.days[current]||[];
+  state.tasks.forEach(function(t,i){
+    var row=document.createElement("div"); row.className="task"+(arr[i]?" done":"");
+    row.innerHTML='<span class="n">'+(i+1)+'</span><span class="t"></span><span class="pt">'+(arr[i]?"1 PUNCTUM":"0 PUNCTUM")+'</span>';
+    row.querySelector(".t").textContent=t;
+    var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!arr[i]; cb.setAttribute("aria-label",t);
+    cb.addEventListener("click",function(e){ e.stopPropagation(); toggle(i); });
+    row.insertBefore(cb,row.firstChild);
+    row.addEventListener("click",function(){ toggle(i); });
+    list.appendChild(row);
+  });
+  renderStats(); renderEditor();
+  document.getElementById("viewToday").classList.toggle("hidden",view!=="today");
+  document.getElementById("viewStats").classList.toggle("hidden",view!=="stats");
+  document.getElementById("viewTasks").classList.toggle("hidden",view!=="tasks");
+  document.getElementById("tabToday").classList.toggle("on",view==="today");
+  document.getElementById("tabStats").classList.toggle("on",view==="stats");
+  document.getElementById("tabTasks").classList.toggle("on",view==="tasks");
+}
+function toggle(i){
+  var a=state.days[current]; if(!a){ a=[]; for(var k=0;k<20;k++) a.push(false); state.days[current]=a; }
+  a[i]=!a[i]; save(); render();
+}
+function avg(daysN){
+  var vals=[]; var d=new Date();
+  for(var i=0;i<daysN;i++){ var s=todayStr(d); if(state.days[s]) vals.push(scoreOf(s)); d.setDate(d.getDate()-1); }
+  if(!vals.length) return null; var sum=0; vals.forEach(function(v){sum+=v;}); return (sum/vals.length);
+}
+function renderStats(){
+  function set(id,v){ document.getElementById(id).textContent=v; }
+  var a7=avg(7), a30=avg(30);
+  set("st7", a7===null?"—":a7.toFixed(1)+" PUNCTUM");
+  set("st30", a30===null?"—":a30.toFixed(1)+" PUNCTUM");
+  var best=null, dates=Object.keys(state.days);
+  dates.forEach(function(d){ var s=scoreOf(d); if(best===null||s>best) best=s; });
+  set("stBest", best===null?"—":best+" PUNCTUM");
+  var streak=0, d=new Date();
+  while(true){ var s=todayStr(d); if(state.days[s]){ streak++; d.setDate(d.getDate()-1); } else break; }
+  set("stStreak", streak+"日");
+  var heat=document.getElementById("heat"); heat.innerHTML="";
+  var dd=new Date(); dd.setDate(dd.getDate()-34);
+  for(var i=0;i<35;i++){ var s=todayStr(dd); var n=state.days[s]?scoreOf(s):null;
+    var cell=document.createElement("div"); cell.textContent=dd.getDate();
+    if(n!==null) cell.setAttribute("data-s", n===0?1: n<10?2: n<18?3:4);
+    (function(date){ cell.addEventListener("click",function(){ current=date; view="today"; render(); window.scrollTo(0,0); }); })(s);
+    heat.appendChild(cell); dd.setDate(dd.getDate()+1); }
+  var hist=document.getElementById("history"); hist.innerHTML="";
+  var sorted=dates.sort().reverse().slice(0,14);
+  if(!sorted.length){ hist.innerHTML='<p class="note">まだ記録がありません。今日のチェックを入れると、ここに残ります。</p>'; return; }
+  sorted.forEach(function(date){
+    var n=scoreOf(date); var row=document.createElement("div"); row.className="hist-row";
+    row.innerHTML='<span class="d">'+fmt(date)+'（'+weekday(date)+'）</span><span class="mini"><i style="width:'+(n/20*100)+'%"></i></span><b>'+n+' PUNCTUM</b>';
+    row.addEventListener("click",function(){ current=date; view="today"; render(); window.scrollTo(0,0); });
+    hist.appendChild(row);
+  });
+}
+function renderEditor(){
+  var ed=document.getElementById("taskEditor"); if(ed.dataset.done) return; ed.dataset.done="1";
+  ed.innerHTML="";
+  state.tasks.forEach(function(t,i){
+    var inp=document.createElement("input"); inp.className="txt"; inp.value=t; inp.placeholder="タスク"+(i+1); inp.dataset.i=i; ed.appendChild(inp);
+  });
+}
+function download(name,text,type){
+  var b=new Blob([text],{type:type||"text/plain;charset=utf-8"}); var a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+function shift(days){ var d=new Date(current+"T12:00:00"); d.setDate(d.getDate()+days); current=todayStr(d); render(); }
+document.getElementById("prevBtn").addEventListener("click",function(){ shift(-1); });
+document.getElementById("nextBtn").addEventListener("click",function(){ shift(1); });
+document.getElementById("todayBtn").addEventListener("click",function(){ current=todayStr(); render(); });
+document.getElementById("dateInput").addEventListener("change",function(e){ if(e.target.value){ current=e.target.value; render(); } });
+document.getElementById("clearDayBtn").addEventListener("click",function(){ if(confirm("この日のチェックをすべて外しますか？")){ delete state.days[current]; save(); render(); } });
+document.getElementById("tabToday").addEventListener("click",function(){ view="today"; render(); });
+document.getElementById("tabStats").addEventListener("click",function(){ view="stats"; render(); });
+document.getElementById("tabTasks").addEventListener("click",function(){ view="tasks"; render(); });
+document.getElementById("saveTasksBtn").addEventListener("click",function(){
+  var inputs=document.querySelectorAll("#taskEditor input"); var next=[];
+  inputs.forEach(function(inp,i){ var v=inp.value.trim(); next.push(v||("タスク"+(i+1))); });
+  state.tasks=next; save(); document.getElementById("taskEditor").dataset.done=""; document.getElementById("taskMsg").textContent="保存しました。"; render();
+});
+document.getElementById("saveTargetBtn").addEventListener("click",function(){
+  var d=parseInt(document.getElementById("targetDaily").value,10); var w=parseInt(document.getElementById("targetWeekly").value,10);
+  if(!(d>=1&&d<=20)) d=15; if(!(w>=1&&w<=20)) w=15;
+  state.target={daily:d, weeklyAvg:w}; save(); document.getElementById("targetMsg").textContent="保存しました。1日の目標"+d+" PUNCTUM、1週間の目標平均"+w+" PUNCTUMです。"; render();
+});
+document.getElementById("csvBtn").addEventListener("click",function(){
+  var rows=[["date","score"].concat(state.tasks).join(",")];
+  Object.keys(state.days).sort().forEach(function(d){ var a=state.days[d]; var r=[d,scoreOf(d)]; for(var i=0;i<20;i++) r.push(a[i]?1:0); rows.push(r.join(",")); });
+  download("trozo-"+todayStr()+".csv","\uFEFF"+rows.join("\n"),"text/csv;charset=utf-8");
+});
+document.getElementById("jsonBtn").addEventListener("click",function(){ download("trozo-backup-"+todayStr()+".json",JSON.stringify(state,null,2),"application/json"); });
+document.getElementById("importBtn").addEventListener("click",function(){ document.getElementById("importFile").click(); });
+document.getElementById("importFile").addEventListener("change",function(e){
+  var f=e.target.files[0]; if(!f) return; var r=new FileReader();
+  r.onload=function(){ try{ var s=JSON.parse(r.result); if(!s.tasks||s.tasks.length!==20||!s.days) throw new Error("bad"); state=s; save(); document.getElementById("taskEditor").dataset.done=""; alert("読み込みました。記録は "+Object.keys(state.days).length+" 日分です。"); render(); }catch(err){ alert("読み込めませんでした。TROZOのバックアップJSONを選んでください。"); } };
+  r.readAsText(f); e.target.value="";
+});
+if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); }); }
+render();
+})();
+</script>
+</body>
+</html>
