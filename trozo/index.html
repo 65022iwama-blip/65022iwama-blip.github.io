@@ -128,6 +128,7 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
         <div class="big" id="scoreMsg">今日はまだこれからです</div>
         <p id="scoreSub">チェックを入れると、1個につき1 PUNCTUM入ります。</p>
         <div class="bar"><i id="barFill"></i></div>
+        <p class="note" id="targetLine" style="margin:10px 0 0"></p>
       </div>
     </div>
   </div>
@@ -140,7 +141,7 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
 
   <div class="tabs">
     <button id="tabToday" class="on">今日のチェック</button>
-    <button id="tabStats">記録・データ</button>
+    <button id="tabStats">戦績</button>
     <button id="tabTasks">タスク編集</button>
   </div>
 
@@ -165,7 +166,19 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
   </section>
 
   <section id="viewStats" class="card hidden">
-    <h2>記録・ビッグデータ</h2>
+    <h2>戦績</h2>
+    <h3>目標を決める</h3>
+    <p class="note">1日の目標と、1週間の平均の目標を自分で決められます。数字を入れて「目標を保存する」を押してください。保存すると、今日の画面の一言にも反映されます。</p>
+    <div class="target-row"><label>1日の目標</label><input type="number" id="targetDaily" min="1" max="20" value="15"><span>PUNCTUM</span></div>
+    <div class="target-row"><label>1週間の平均目標</label><input type="number" id="targetWeekly" min="1" max="20" value="15"><span>PUNCTUM</span></div>
+    <div class="row"><button class="btn" id="saveTargetBtn">目標を保存する</button></div>
+    <p class="note" id="targetMsg"></p>
+    <h3>今週の進み具合</h3>
+    <div class="stat-grid">
+      <div class="stat"><b id="wkAvg">—</b><span>今週の平均（月〜日）</span></div>
+      <div class="stat"><b id="wkTotal">—</b><span>今週の合計 PUNCTUM</span></div>
+    </div>
+    <p class="note" id="wkNote"></p>
     <div class="stat-grid">
       <div class="stat"><b id="st7">—</b><span>直近7日の平均</span></div>
       <div class="stat"><b id="st30">—</b><span>直近30日の平均</span></div>
@@ -175,19 +188,8 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
     <h3>直近35日のヒートマップ</h3>
     <div class="heat" id="heat"></div>
     <p class="note">色が濃いほどPUNCTUMが高い日です。タップすると、その日のチェックが見られます。</p>
-    <h3>最近の記録</h3>
+    <h3>最近の戦績</h3>
     <div id="history"></div>
-    <h3>目標 PUNCTUM</h3>
-    <div class="target-row"><label>1日の目標</label><input type="number" id="targetDaily" min="1" max="20" value="15"><span>PUNCTUM</span></div>
-    <div class="target-row"><label>1週間の目標平均</label><input type="number" id="targetWeekly" min="1" max="20" value="15"><span>PUNCTUM</span></div>
-    <div class="row"><button class="btn" id="saveTargetBtn">目標を保存する</button></div>
-    <p class="note" id="targetMsg"></p>
-    <h3>今週の進み具合</h3>
-    <div class="stat-grid">
-      <div class="stat"><b id="wkAvg">—</b><span>今週の平均（月〜日）</span></div>
-      <div class="stat"><b id="wkTotal">—</b><span>今週の合計 PUNCTUM</span></div>
-    </div>
-    <p class="note" id="wkNote"></p>
     <h3>データの書き出し・読み込み</h3>
     <div class="row">
       <button class="btn" id="csvBtn">CSVで書き出す</button>
@@ -278,6 +280,8 @@ function render(){
   document.getElementById("scoreBig").textContent=n;
   document.getElementById("scoreMsg").textContent=msgFor(n);
   document.getElementById("scoreSub").textContent=n+" / 20 PUNCTUM ・ 残り"+(20-n)+"個";
+  var tgt0=state.target||{daily:15, weeklyAvg:15};
+  document.getElementById("targetLine").textContent="目標：1日"+tgt0.daily+" PUNCTUM・週平均"+tgt0.weeklyAvg+" PUNCTUM";
   document.getElementById("ring").style.setProperty("--p",(n/20*100)+"%");
   document.getElementById("barFill").style.width=(n/20*100)+"%";
   var arr=state.days[current]||[];
