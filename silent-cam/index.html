@@ -88,6 +88,7 @@
 <div id="viewer">
   <img id="viewerImg" alt="撮影した写真">
   <div class="vrow">
+    <button id="shareBtn">共有する</button>
     <button id="dlBtn">保存する</button>
     <button id="delBtn" class="danger">削除する</button>
     <button id="closeBtn">閉じる</button>
@@ -268,6 +269,18 @@ document.getElementById("galleryBtn").addEventListener("click", () => {
   gallery.scrollIntoView({ behavior: "smooth" });
 });
 document.getElementById("closeBtn").addEventListener("click", closeViewer);
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  if (currentPhotoId == null) return;
+  const rec = await dbGet(currentPhotoId);
+  if (!rec) return;
+  const name = "silent-cam-" + new Date(rec.createdAt).toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".jpg";
+  const file = new File([rec.blob], name, { type: "image/jpeg" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch (e) { /* キャンセル時はなにもしません */ }
+  } else {
+    document.getElementById("dlBtn").click();
+  }
+});
 document.getElementById("dlBtn").addEventListener("click", () => {
   if (!currentBlobUrl) return;
   const a = document.createElement("a");
