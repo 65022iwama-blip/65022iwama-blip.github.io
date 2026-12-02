@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SILENT CAM — 無音カメラ</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #000; color: #fff; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; overflow: hidden; }
+  #app { height: 100dvh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) 16px 10px; }
+  header h1 { font-size: 20px; letter-spacing: .12em; font-weight: 900; }
+  header h1 span { color: #E10600; }
+  .badge { font-size: 13px; font-weight: 800; letter-spacing: .08em; border: 1.5px solid #E10600; color: #fff; background: #E10600; border-radius: 999px; padding: 5px 10px; }
+  #stage { position: relative; flex: 1; min-height: 0; background: #000; overflow: hidden; }
+  #video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+  #video.mirror { transform: scaleX(-1); }
+  #grid { position: absolute; inset: 0; display: none; pointer-events: none; }
+  #grid.on { display: block; }
+  #grid::before, #grid::after { content: ""; position: absolute; background: rgba(255,255,255,.55); }
+  #grid::before { left: 33.3%; top: 0; bottom: 0; width: 1px; box-shadow: 33.3vw 0 rgba(255,255,255,.55); }
+  #grid::after { top: 33.3%; left: 0; right: 0; height: 1px; box-shadow: 0 33.3vh rgba(255,255,255,.55); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #flash.go { animation: flash .28s ease-out; }
+  @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+  #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 17px; line-height: 1.7; background: #000; }
+  #err.on { display: flex; }
+  #err button { margin-top: 16px; font-size: 17px; padding: 12px 20px; border-radius: 999px; border: 1px solid #fff; background: #fff; color: #000; font-weight: 800; }
+  #controls { padding: 12px 16px max(16px, env(safe-area-inset-bottom)); background: #000; }
+  .row { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; }
+  .chip { font-size: 16px; font-weight: 700; padding: 10px 14px; border-radius: 999px; border: 1.5px solid #444; background: #111; color: #fff; min-height: 44px; }
+  .chip.on { border-color: #E10600; background: #E10600; }
+  .shutter-row { display: flex; align-items: center; justify-content: space-between; }
+  .side-btn { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid #555; background: #111; color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+  #shutter { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff; background: #E10600; flex-shrink: 0; }
+  #shutter:active { transform: scale(.94); background: #ff1a1a; }
+  #timerLabel { text-align: center; font-size: 15px; color: #aaa; min-height: 20px; margin-top: 8px; }
+  #gallery { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; background: #000; scrollbar-width: none; }
+  #gallery::-webkit-scrollbar { display: none; }
+  #gallery img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #333; flex-shrink: 0; }
+  #gallery .empty { font-size: 14px; color: #777; padding: 22px 4px; white-space: nowrap; }
+  #viewer { position: fixed; inset: 0; background: rgba(0,0,0,.96); display: none; flex-direction: column; z-index: 10; }
+  #viewer.on { display: flex; }
+  #viewer img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  #viewer .vrow { display: flex; gap: 10px; padding: 14px 16px max(18px, env(safe-area-inset-bottom)); justify-content: center; }
+  #viewer .vrow button { font-size: 17px; font-weight: 800; padding: 12px 18px; border-radius: 999px; border: 1.5px solid #555; background: #111; color: #fff; }
+  #viewer .vrow button.danger { border-color: #E10600; background: #E10600; }
+  #note { text-align: center; font-size: 12px; color: #666; padding: 0 16px 10px; background: #000; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>SILENT <span>CAM</span></h1>
+    <div class="badge">無音 ● RECなし</div>
+  </header>
+
+  <div id="stage">
+    <video id="video" autoplay playsinline muted></video>
+    <div id="grid"></div>
+    <div id="flash"></div>
+    <div id="err"><div>カメラを開けませんでした。<br>ブラウザのカメラ許可をご確認ください。<br>HTTPSでの公開が必要です。<br><button id="retry">もう一度開く</button></div></div>
+  </div>
+
+  <div id="gallery"><div class="empty">まだ写真はありません</div></div>
+
+  <div id="controls">
+    <div class="row">
+      <button class="chip" id="filterBtn">フィルター： 標準</button>
+      <button class="chip" id="gridBtn">グリッド</button>
+      <button class="chip" id="timerBtn">タイマー： なし</button>
+    </div>
+    <div class="shutter-row">
+      <button class="side-btn" id="flipBtn" aria-label="前後切替">⇄</button>
+      <button id="shutter" aria-label="撮影"></button>
+      <button class="side-btn" id="galleryBtn" aria-label="保存先">▦</button>
+    </div>
+    <div id="timerLabel"></div>
+  </div>
+  <div id="note">人を撮るときは、必ず許可を取ってください。音は鳴りません。</div>
+</div>
+
+<div id="viewer">
+  <img id="viewerImg" alt="撮影した写真">
+  <div class="vrow">
+    <button id="dlBtn">保存する</button>
+    <button id="delBtn" class="danger">削除する</button>
+    <button id="closeBtn">閉じる</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const video = document.getElementById("video");
+const flash = document.getElementById("flash");
+const errBox = document.getElementById("err");
+const gallery = document.getElementById("gallery");
+const timerLabel = document.getElementById("timerLabel");
+const viewer = document.getElementById("viewer");
+const viewerImg = document.getElementById("viewerImg");
+
+let stream = null;
+let facing = "environment";
+let timerSec = 0;
+let currentPhotoId = null;
+let currentBlobUrl = null;
+
+const FILTERS = [
+  { name: "標準", css: "none" },
+  { name: "モノクロ", css: "grayscale(1) contrast(1.15)" },
+  { name: "シネマ", css: "contrast(1.25) saturate(1.15) brightness(.95)" },
+  { name: "あたたかい", css: "sepia(.35) saturate(1.2) contrast(1.05)" }
+];
+let filterIdx = 0;
+
+// IndexedDB：撮った写真を端末内にだけ保存
+let db = null;
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("silent-cam", 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore("photos", { keyPath: "id", autoIncrement: true }); };
+    req.onsuccess = () => { db = req.result; resolve(); };
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbAdd(blob) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("photos", "readwrite");
+    const req = tx.objectStore("photos").add({ blob, createdAt: Date.now() });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbAll() {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction("photos", "readonly").objectStore("photos").getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbGet(id) {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction("photos", "readonly").objectStore("photos").get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbDel(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("photos", "readwrite");
+    tx.objectStore("photos").delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function startCamera() {
+  errBox.classList.remove("on");
+  if (stream) { stream.getTracks().forEach(t => t.stop()); }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false
+    });
+    video.srcObject = stream;
+    video.classList.toggle("mirror", facing === "user");
+    await video.play();
+  } catch (e) {
+    errBox.classList.add("on");
+  }
+}
+
+function applyFilter() {
+  const f = FILTERS[filterIdx];
+  video.style.filter = f.css === "none" ? "" : f.css;
+  document.getElementById("filterBtn").textContent = "フィルター： " + f.name;
+}
+
+async function capture() {
+  if (!video.videoWidth) return;
+  // シャッター音は鳴らしません。Audioは一切使いません。
+  flash.classList.remove("go");
+  void flash.offsetWidth;
+  flash.classList.add("go");
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext("2d");
+  const f = FILTERS[filterIdx];
+  if (f.css !== "none") ctx.filter = f.css;
+  if (facing === "user") { ctx.translate(canvas.width, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.92));
+  if (!blob) return;
+  const id = await dbAdd(blob);
+  await renderGallery(id);
+}
+
+function doCapture() {
+  if (timerSec === 0) { capture(); return; }
+  let n = timerSec;
+  timerLabel.textContent = n + "秒後に撮影します";
+  const iv = setInterval(() => {
+    n--;
+    if (n <= 0) { clearInterval(iv); timerLabel.textContent = ""; capture(); }
+    else timerLabel.textContent = n + "秒後に撮影します";
+  }, 1000);
+}
+
+async function renderGallery(scrollToId) {
+  const items = await dbAll();
+  items.sort((a, b) => b.createdAt - a.createdAt);
+  gallery.innerHTML = "";
+  if (!items.length) {
+    gallery.innerHTML = '<div class="empty">まだ写真はありません</div>';
+    return;
+  }
+  for (const it of items) {
+    const url = URL.createObjectURL(it.blob);
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "写真";
+    img.addEventListener("click", () => openViewer(it.id));
+    gallery.appendChild(img);
+  }
+  if (scrollToId) gallery.scrollLeft = 0;
+}
+
+async function openViewer(id) {
+  const rec = await dbGet(id);
+  if (!rec) return;
+  currentPhotoId = id;
+  if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+  currentBlobUrl = URL.createObjectURL(rec.blob);
+  viewerImg.src = currentBlobUrl;
+  viewer.classList.add("on");
+}
+function closeViewer() {
+  viewer.classList.remove("on");
+  viewerImg.src = "";
+  currentPhotoId = null;
+}
+
+document.getElementById("shutter").addEventListener("click", doCapture);
+document.getElementById("flipBtn").addEventListener("click", async () => {
+  facing = facing === "environment" ? "user" : "environment";
+  await startCamera();
+});
+document.getElementById("filterBtn").addEventListener("click", () => {
+  filterIdx = (filterIdx + 1) % FILTERS.length;
+  applyFilter();
+});
+document.getElementById("gridBtn").addEventListener("click", (e) => {
+  document.getElementById("grid").classList.toggle("on");
+  e.currentTarget.classList.toggle("on");
+});
+document.getElementById("timerBtn").addEventListener("click", (e) => {
+  timerSec = timerSec === 0 ? 3 : timerSec === 3 ? 10 : 0;
+  e.currentTarget.textContent = "タイマー： " + (timerSec === 0 ? "なし" : timerSec + "秒");
+});
+document.getElementById("retry").addEventListener("click", startCamera);
+document.getElementById("galleryBtn").addEventListener("click", () => {
+  gallery.scrollIntoView({ behavior: "smooth" });
+});
+document.getElementById("closeBtn").addEventListener("click", closeViewer);
+document.getElementById("dlBtn").addEventListener("click", () => {
+  if (!currentBlobUrl) return;
+  const a = document.createElement("a");
+  a.href = currentBlobUrl;
+  a.download = "silent-cam-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".jpg";
+  a.click();
+});
+document.getElementById("delBtn").addEventListener("click", async () => {
+  if (currentPhotoId == null) return;
+  await dbDel(currentPhotoId);
+  closeViewer();
+  await renderGallery();
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+(async () => {
+  applyFilter();
+  try { await openDB(); await renderGallery(); } catch (e) {}
+  await startCamera();
+})();
+</script>
+</body>
+</html>
