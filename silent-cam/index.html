@@ -28,26 +28,37 @@
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   #flash.go { animation: flash .28s ease-out; }
   @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+  #recBadge { position: absolute; top: 12px; left: 12px; display: none; align-items: center; gap: 6px; background: rgba(0,0,0,.65); border: 1px solid #E10600; border-radius: 999px; padding: 6px 10px; font-size: 15px; font-weight: 800; }
+  #recBadge.on { display: flex; }
+  #recBadge .dot { width: 10px; height: 10px; border-radius: 50%; background: #E10600; animation: blink 1s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
   #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 17px; line-height: 1.7; background: #000; }
   #err.on { display: flex; }
   #err button { margin-top: 16px; font-size: 17px; padding: 12px 20px; border-radius: 999px; border: 1px solid #fff; background: #fff; color: #000; font-weight: 800; }
   #controls { padding: 12px 16px max(16px, env(safe-area-inset-bottom)); background: #000; }
-  .row { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; }
+  .row { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
   .chip { font-size: 16px; font-weight: 700; padding: 10px 14px; border-radius: 999px; border: 1.5px solid #444; background: #111; color: #fff; min-height: 44px; }
   .chip.on { border-color: #E10600; background: #E10600; }
+  .chip:disabled { opacity: .35; }
   .shutter-row { display: flex; align-items: center; justify-content: space-between; }
   .side-btn { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid #555; background: #111; color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; }
   #shutter { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff; background: #E10600; flex-shrink: 0; }
   #shutter:active { transform: scale(.94); background: #ff1a1a; }
+  #shutter.recording { background: #fff; border-color: #E10600; animation: blink 1s infinite; }
   #timerLabel { text-align: center; font-size: 15px; color: #aaa; min-height: 20px; margin-top: 8px; }
   #gallery { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; background: #000; scrollbar-width: none; }
   #gallery::-webkit-scrollbar { display: none; }
-  #gallery img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #333; flex-shrink: 0; }
+  #gallery img, #gallery video { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #333; flex-shrink: 0; background: #111; }
+  #gallery .thumb { position: relative; flex-shrink: 0; }
+  #gallery .thumb span { position: absolute; left: 4px; bottom: 4px; font-size: 11px; font-weight: 800; background: #E10600; border-radius: 4px; padding: 2px 5px; }
   #gallery .empty { font-size: 14px; color: #777; padding: 22px 4px; white-space: nowrap; }
   #viewer { position: fixed; inset: 0; background: rgba(0,0,0,.96); display: none; flex-direction: column; z-index: 10; }
   #viewer.on { display: flex; }
-  #viewer img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-  #viewer .vrow { display: flex; gap: 10px; padding: 14px 16px max(18px, env(safe-area-inset-bottom)); justify-content: center; }
+  #viewer img, #viewer video { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; }
+  #viewer video { display: none; }
+  #viewer.video-mode img { display: none; }
+  #viewer.video-mode video { display: block; }
+  #viewer .vrow { display: flex; gap: 10px; padding: 14px 16px max(18px, env(safe-area-inset-bottom)); justify-content: center; flex-wrap: wrap; }
   #viewer .vrow button { font-size: 17px; font-weight: 800; padding: 12px 18px; border-radius: 999px; border: 1.5px solid #555; background: #111; color: #fff; }
   #viewer .vrow button.danger { border-color: #E10600; background: #E10600; }
   #note { text-align: center; font-size: 12px; color: #666; padding: 0 16px 10px; background: #000; }
@@ -64,12 +75,18 @@
     <video id="video" autoplay playsinline muted></video>
     <div id="grid"></div>
     <div id="flash"></div>
+    <div id="recBadge"><span class="dot"></span>REC <span id="recTime">00:00</span></div>
     <div id="err"><div>カメラを開けませんでした。<br>ブラウザのカメラ許可をご確認ください。<br>HTTPSでの公開が必要です。<br><button id="retry">もう一度開く</button></div></div>
   </div>
 
   <div id="gallery"><div class="empty">まだ写真はありません</div></div>
 
   <div id="controls">
+    <div class="row">
+      <button class="chip on" id="photoModeBtn">写真</button>
+      <button class="chip" id="videoModeBtn">動画</button>
+      <button class="chip" id="micBtn">マイク： オン</button>
+    </div>
     <div class="row">
       <button class="chip" id="filterBtn">フィルター： 標準</button>
       <button class="chip" id="gridBtn">グリッド</button>
@@ -87,6 +104,7 @@
 
 <div id="viewer">
   <img id="viewerImg" alt="撮影した写真">
+  <video id="viewerVideo" controls playsinline></video>
   <div class="vrow">
     <button id="shareBtn">共有する</button>
     <button id="dlBtn">保存する</button>
@@ -104,12 +122,27 @@ const gallery = document.getElementById("gallery");
 const timerLabel = document.getElementById("timerLabel");
 const viewer = document.getElementById("viewer");
 const viewerImg = document.getElementById("viewerImg");
+const viewerVideo = document.getElementById("viewerVideo");
+const recBadge = document.getElementById("recBadge");
+const recTime = document.getElementById("recTime");
+const shutterBtn = document.getElementById("shutter");
 
 let stream = null;
 let facing = "environment";
 let timerSec = 0;
-let currentPhotoId = null;
+let mode = "photo";
+let micOn = true;
+let currentKind = null;
+let currentId = null;
+let currentBlob = null;
 let currentBlobUrl = null;
+let currentMime = "";
+let currentCreatedAt = 0;
+
+let mediaRecorder = null;
+let recChunks = [];
+let recStartAt = 0;
+let recTimerId = null;
 
 const FILTERS = [
   { name: "標準", css: "none" },
@@ -119,67 +152,162 @@ const FILTERS = [
 ];
 let filterIdx = 0;
 
-// IndexedDB：撮った写真を端末内にだけ保存
+// IndexedDB：写真と動画を端末内にだけ保存（v2で動画用 videos を追加）
 let db = null;
 function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("silent-cam", 1);
-    req.onupgradeneeded = () => { req.result.createObjectStore("photos", { keyPath: "id", autoIncrement: true }); };
+    const req = indexedDB.open("silent-cam", 2);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains("photos")) d.createObjectStore("photos", { keyPath: "id", autoIncrement: true });
+      if (!d.objectStoreNames.contains("videos")) d.createObjectStore("videos", { keyPath: "id", autoIncrement: true });
+    };
     req.onsuccess = () => { db = req.result; resolve(); };
     req.onerror = () => reject(req.error);
   });
 }
-function dbAdd(blob) {
+function dbAddTo(store, blob, extra) {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction("photos", "readwrite");
-    const req = tx.objectStore("photos").add({ blob, createdAt: Date.now() });
+    const tx = db.transaction(store, "readwrite");
+    const req = tx.objectStore(store).add(Object.assign({ blob, createdAt: Date.now() }, extra || {}));
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
-function dbAll() {
+function dbAllFrom(store) {
   return new Promise((resolve, reject) => {
-    const req = db.transaction("photos", "readonly").objectStore("photos").getAll();
+    const req = db.transaction(store, "readonly").objectStore(store).getAll();
     req.onsuccess = () => resolve(req.result || []);
     req.onerror = () => reject(req.error);
   });
 }
-function dbGet(id) {
+function dbGetFrom(store, id) {
   return new Promise((resolve, reject) => {
-    const req = db.transaction("photos", "readonly").objectStore("photos").get(id);
+    const req = db.transaction(store, "readonly").objectStore(store).get(id);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
-function dbDel(id) {
+function dbDelFrom(store, id) {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction("photos", "readwrite");
-    tx.objectStore("photos").delete(id);
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).delete(id);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
 }
+function dbAdd(blob) { return dbAddTo("photos", blob); }
+function dbAll() { return dbAllFrom("photos"); }
+function dbGet(id) { return dbGetFrom("photos", id); }
+function dbDel(id) { return dbDelFrom("photos", id); }
 
 async function startCamera() {
   errBox.classList.remove("on");
-  if (stream) { stream.getTracks().forEach(t => t.stop()); }
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  const wantAudio = mode === "video" && micOn;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } },
-      audio: false
+      audio: wantAudio
     });
-    video.srcObject = stream;
-    video.classList.toggle("mirror", facing === "user");
-    await video.play();
   } catch (e) {
-    errBox.classList.add("on");
+    // マイクが拒否された場合は、映像だけでも開く
+    if (wantAudio) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+      } catch (e2) {
+        errBox.classList.add("on");
+        return;
+      }
+    } else {
+      errBox.classList.add("on");
+      return;
+    }
   }
+  video.srcObject = stream;
+  video.classList.toggle("mirror", facing === "user");
+  try { await video.play(); } catch (e) {}
 }
 
 function applyFilter() {
   const f = FILTERS[filterIdx];
   video.style.filter = f.css === "none" ? "" : f.css;
   document.getElementById("filterBtn").textContent = "フィルター： " + f.name;
+}
+
+function fmtTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return m + ":" + s;
+}
+function pickMimeType() {
+  if (!window.MediaRecorder) return "";
+  const candidates = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ];
+  for (const c of candidates) {
+    try { if (MediaRecorder.isTypeSupported(c)) return c; } catch (e) {}
+  }
+  return "";
+}
+function extForMime(mime) {
+  if (mime.indexOf("webm") !== -1) return ".webm";
+  return ".mp4";
+}
+
+function startRecording() {
+  if (!stream) return;
+  if (!window.MediaRecorder) {
+    timerLabel.textContent = "このブラウザでは動画録画に対応していません";
+    return;
+  }
+  const mime = pickMimeType();
+  recChunks = [];
+  try {
+    mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 }) : new MediaRecorder(stream, { videoBitsPerSecond: 8000000 });
+  } catch (e) {
+    timerLabel.textContent = "動画の録画を開始できませんでした";
+    return;
+  }
+  mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+  mediaRecorder.onstop = async () => {
+    const type = (mediaRecorder && mediaRecorder.mimeType) || mime || "video/mp4";
+    const blob = new Blob(recChunks, { type });
+    recChunks = [];
+    try {
+      const id = await dbAddTo("videos", blob, { mime: type });
+      await renderGallery(id, "video");
+    } catch (e) {}
+    timerLabel.textContent = "動画を保存しました";
+    setTimeout(() => { if (timerLabel.textContent === "動画を保存しました") timerLabel.textContent = ""; }, 2000);
+  };
+  mediaRecorder.start(500);
+  recStartAt = Date.now();
+  shutterBtn.classList.add("recording");
+  shutterBtn.setAttribute("aria-label", "録画停止");
+  recBadge.classList.add("on");
+  recTime.textContent = "00:00";
+  timerLabel.textContent = "録画中です。もう一度押すと停止します。";
+  recTimerId = setInterval(() => {
+    recTime.textContent = fmtTime(Math.floor((Date.now() - recStartAt) / 1000));
+  }, 500);
+}
+function stopRecording() {
+  if (recTimerId) { clearInterval(recTimerId); recTimerId = null; }
+  recBadge.classList.remove("on");
+  shutterBtn.classList.remove("recording");
+  shutterBtn.setAttribute("aria-label", "録画開始");
+  if (mediaRecorder && mediaRecorder.state !== "inactive") {
+    try { mediaRecorder.stop(); } catch (e) {}
+  }
+  mediaRecorder = null;
 }
 
 async function capture() {
@@ -199,7 +327,7 @@ async function capture() {
   const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.92));
   if (!blob) return;
   const id = await dbAdd(blob);
-  await renderGallery(id);
+  await renderGallery(id, "photo");
 }
 
 function doCapture() {
@@ -213,41 +341,115 @@ function doCapture() {
   }, 1000);
 }
 
-async function renderGallery(scrollToId) {
-  const items = await dbAll();
+async function renderGallery(scrollToId, scrollKind) {
+  let photos = [];
+  let videos = [];
+  try { photos = await dbAllFrom("photos"); } catch (e) {}
+  try { videos = await dbAllFrom("videos"); } catch (e) {}
+  const items = [];
+  for (const p of photos) items.push({ kind: "photo", id: p.id, blob: p.blob, createdAt: p.createdAt });
+  for (const v of videos) items.push({ kind: "video", id: v.id, blob: v.blob, createdAt: v.createdAt, mime: v.mime });
   items.sort((a, b) => b.createdAt - a.createdAt);
   gallery.innerHTML = "";
   if (!items.length) {
-    gallery.innerHTML = '<div class="empty">まだ写真はありません</div>';
+    gallery.innerHTML = '<div class="empty">まだ写真・動画はありません</div>';
     return;
   }
   for (const it of items) {
     const url = URL.createObjectURL(it.blob);
-    const img = document.createElement("img");
-    img.src = url;
-    img.alt = "写真";
-    img.addEventListener("click", () => openViewer(it.id));
-    gallery.appendChild(img);
+    if (it.kind === "photo") {
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "写真";
+      img.addEventListener("click", () => openViewer("photo", it.id));
+      gallery.appendChild(img);
+    } else {
+      const wrap = document.createElement("div");
+      wrap.className = "thumb";
+      const v = document.createElement("video");
+      v.src = url;
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = "metadata";
+      const label = document.createElement("span");
+      label.textContent = "動画";
+      wrap.appendChild(v);
+      wrap.appendChild(label);
+      wrap.addEventListener("click", () => openViewer("video", it.id));
+      gallery.appendChild(wrap);
+    }
   }
   if (scrollToId) gallery.scrollLeft = 0;
 }
 
-async function openViewer(id) {
-  const rec = await dbGet(id);
+async function openViewer(kind, id) {
+  const store = kind === "video" ? "videos" : "photos";
+  const rec = await dbGetFrom(store, id);
   if (!rec) return;
-  currentPhotoId = id;
+  currentKind = kind;
+  currentId = id;
+  currentBlob = rec.blob;
+  currentMime = rec.mime || rec.blob.type || (kind === "video" ? "video/mp4" : "image/jpeg");
+  currentCreatedAt = rec.createdAt;
   if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
   currentBlobUrl = URL.createObjectURL(rec.blob);
-  viewerImg.src = currentBlobUrl;
+  viewer.classList.toggle("video-mode", kind === "video");
+  if (kind === "video") {
+    viewerVideo.src = currentBlobUrl;
+    viewerImg.src = "";
+  } else {
+    viewerVideo.pause();
+    viewerVideo.removeAttribute("src");
+    viewerVideo.load();
+    viewerImg.src = currentBlobUrl;
+  }
   viewer.classList.add("on");
 }
 function closeViewer() {
   viewer.classList.remove("on");
+  viewer.classList.remove("video-mode");
+  viewerVideo.pause();
+  viewerVideo.removeAttribute("src");
+  viewerVideo.load();
   viewerImg.src = "";
-  currentPhotoId = null;
+  currentKind = null;
+  currentId = null;
+  currentBlob = null;
+}
+function currentFileName() {
+  const d = new Date(currentCreatedAt || Date.now()).toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  if (currentKind === "video") return "silent-cam-" + d + extForMime(currentMime);
+  return "silent-cam-" + d + ".jpg";
 }
 
-document.getElementById("shutter").addEventListener("click", doCapture);
+async function setMode(next) {
+  if (mode === next) return;
+  if (mediaRecorder && mediaRecorder.state === "recording") stopRecording();
+  mode = next;
+  document.getElementById("photoModeBtn").classList.toggle("on", mode === "photo");
+  document.getElementById("videoModeBtn").classList.toggle("on", mode === "video");
+  document.getElementById("filterBtn").disabled = mode === "video";
+  document.getElementById("timerBtn").disabled = mode === "video";
+  shutterBtn.setAttribute("aria-label", mode === "video" ? "録画開始" : "撮影");
+  timerLabel.textContent = mode === "video" ? "フィルターは動画には反映されません" : "";
+  await startCamera();
+}
+
+shutterBtn.addEventListener("click", () => {
+  if (mode === "video") {
+    if (mediaRecorder && mediaRecorder.state === "recording") stopRecording();
+    else startRecording();
+    return;
+  }
+  doCapture();
+});
+document.getElementById("photoModeBtn").addEventListener("click", () => setMode("photo"));
+document.getElementById("videoModeBtn").addEventListener("click", () => setMode("video"));
+document.getElementById("micBtn").addEventListener("click", async (e) => {
+  micOn = !micOn;
+  e.currentTarget.textContent = "マイク： " + (micOn ? "オン" : "オフ");
+  if (mode === "video") await startCamera();
+});
 document.getElementById("flipBtn").addEventListener("click", async () => {
   facing = facing === "environment" ? "user" : "environment";
   await startCamera();
@@ -270,11 +472,9 @@ document.getElementById("galleryBtn").addEventListener("click", () => {
 });
 document.getElementById("closeBtn").addEventListener("click", closeViewer);
 document.getElementById("shareBtn").addEventListener("click", async () => {
-  if (currentPhotoId == null) return;
-  const rec = await dbGet(currentPhotoId);
-  if (!rec) return;
-  const name = "silent-cam-" + new Date(rec.createdAt).toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".jpg";
-  const file = new File([rec.blob], name, { type: "image/jpeg" });
+  if (currentKind == null || !currentBlob) return;
+  const name = currentFileName();
+  const file = new File([currentBlob], name, { type: currentMime || currentBlob.type });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file] }); } catch (e) { /* キャンセル時はなにもしません */ }
   } else {
@@ -285,12 +485,12 @@ document.getElementById("dlBtn").addEventListener("click", () => {
   if (!currentBlobUrl) return;
   const a = document.createElement("a");
   a.href = currentBlobUrl;
-  a.download = "silent-cam-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".jpg";
+  a.download = currentFileName();
   a.click();
 });
 document.getElementById("delBtn").addEventListener("click", async () => {
-  if (currentPhotoId == null) return;
-  await dbDel(currentPhotoId);
+  if (currentKind == null) return;
+  await dbDelFrom(currentKind === "video" ? "videos" : "photos", currentId);
   closeViewer();
   await renderGallery();
 });
