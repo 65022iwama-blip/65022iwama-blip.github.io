@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOISE DOJO">
+<title>NOISE DOJO — 騒音慣れトレーニング</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#050505;--card:#0B0B0B;--card2:#141414;--line:#262626;--text:#fff;--muted:#9a9a9a;--red:#E10600;--amber:#FFB000}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:18px;line-height:1.55}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%)}
+header{position:sticky;top:0;z-index:5;background:rgba(5,5,5,.97);border-bottom:2px solid var(--red);padding:16px 16px 12px}
+h1{margin:0;font-size:38px;font-weight:900;letter-spacing:.02em;line-height:.95}
+h1 span{color:var(--red)}
+.sub{color:var(--muted);font-size:16px;margin-top:6px}
+.motto{color:var(--red);font-size:14px;font-weight:800;letter-spacing:.14em;margin-top:4px}
+main{max-width:680px;margin:0 auto;padding:16px 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 18px;margin-bottom:16px}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:20px;margin:18px 0 8px}
+.note{color:var(--muted);font-size:16px}
+.big-btn{width:100%;min-height:72px;font-size:22px;font-weight:900;border-radius:6px;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+.big-btn.stop{background:transparent;color:#fff;border-color:#fff}
+.big-btn:active{transform:scale(.98)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;font-size:18px;font-weight:800;padding:14px 12px;min-height:56px;border-radius:6px;border:1px solid #3a3a3a;background:var(--card2);color:var(--text);cursor:pointer}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.btn.small{flex:0 0 auto;min-width:0;padding:10px 14px;min-height:48px;font-size:17px}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.levels button{font-size:18px;font-weight:800;padding:16px 10px;min-height:64px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--muted);cursor:pointer;text-align:left}
+.levels button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.levels button small{display:block;font-size:14px;font-weight:700;opacity:.9;margin-top:4px}
+.status{font-size:20px;font-weight:800;margin:12px 0 4px}
+.status .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#333;margin-right:8px}
+.status.live .dot{background:var(--red);box-shadow:0 0 12px var(--red)}
+.timer-big{font-size:52px;font-weight:900;line-height:1;text-align:center;margin:10px 0}
+.bar{height:14px;background:#1c1c1c;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--red);width:0%;transition:width .5s linear}
+input[type=range]{width:100%;height:36px;accent-color:var(--red);cursor:pointer}
+label.lab{font-size:18px;font-weight:800;display:block;margin:14px 0 6px}
+.sound{display:flex;gap:12px;align-items:flex-start;padding:16px 4px;border-bottom:1px solid var(--line)}
+.sound:last-child{border-bottom:0}
+.sound .info{flex:1}
+.sound .name{font-size:20px;font-weight:800}
+.sound .desc{font-size:16px;color:var(--muted);margin-top:2px}
+.sound .ctl{display:flex;gap:8px;align-items:center;margin-top:10px}
+.sound .ctl input[type=range]{flex:1}
+.toggle{width:72px;min-width:72px;min-height:52px;font-size:17px;font-weight:800;border-radius:6px;border:1px solid #3a3a3a;background:var(--card2);color:var(--muted);cursor:pointer}
+.toggle.on{background:var(--red);border-color:var(--red);color:#fff}
+.log{font-size:17px;line-height:1.7}
+.log div{padding:8px 0;border-bottom:1px solid #1c1c1c}
+.log time{color:var(--red);font-weight:800;margin-right:8px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.stat b{font-size:32px;display:block;line-height:1.1;font-weight:900}
+.stat span{color:var(--muted);font-size:15px}
+footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>NOISE <span>DOJO</span></h1>
+  <div class="sub">試験会場の音に慣れる。鉛筆・咳・ペン…本番の音を、環境音として再現します。</div>
+  <div class="motto">慣れれば、気にならなくなる。</div>
+</header>
+<main>
+  <div class="card">
+    <h2>トレーニング</h2>
+    <div class="status" id="status"><span class="dot"></span>待機中です</div>
+    <div class="timer-big" id="timerBig">--:--</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <p class="note" id="sessionInfo">音を出して勉強してみてください。気が散ったら、それも練習です。</p>
+
+    <label class="lab">うるささレベル</label>
+    <div class="levels" id="levels">
+      <button data-level="1"><b>LV 1 — ちらほら</b><small>たまに鳴る。まずはここから</small></button>
+      <button data-level="2" class="on"><b>LV 2 — 普通の教室</b><small>ほどほどに鳴る</small></button>
+      <button data-level="3"><b>LV 3 — 試験会場</b><small>よく鳴る。本番に近い</small></button>
+      <button data-level="4"><b>LV 4 — 最悪の日</b><small>容赦なく鳴る。慣れた人向け</small></button>
+    </div>
+
+    <label class="lab">時間</label>
+    <div class="row" id="durations">
+      <button class="btn" data-min="10">10分</button>
+      <button class="btn on" data-min="25">25分</button>
+      <button class="btn" data-min="50">50分</button>
+      <button class="btn" data-min="0">時間なし</button>
+    </div>
+
+    <label class="lab">全体の音量 <span id="masterVal" style="color:var(--red)">80%</span></label>
+    <input type="range" id="masterVol" min="0" max="100" value="80">
+
+    <div style="margin-top:18px">
+      <button class="big-btn" id="startBtn">トレーニング開始</button>
+    </div>
+    <p class="note">最初は音量を小さめにしてください。イヤホンでもスピーカーでも使えます。音はすべてこの端末の中で合成しています。録音ファイルは使っていないので、ギガを使わずオフラインで動きます。</p>
+  </div>
+
+  <div class="card">
+    <h2>プリセット</h2>
+    <div class="row">
+      <button class="btn" id="presetExam">本番モード<br><small style="font-weight:700;color:var(--muted)">LV3・50分・全部入り</small></button>
+      <button class="btn" id="presetEasy">慣らしモード<br><small style="font-weight:700;color:var(--muted)">LV1・10分・鉛筆と咳だけ</small></button>
+      <button class="btn" id="presetFocus">集中モード<br><small style="font-weight:700;color:var(--muted)">LV2・25分・全部入り</small></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>音の種類 <span style="font-size:16px;color:var(--muted)">— ONの音だけが混ざります</span></h2>
+    <p class="note">「試す」で1回だけ鳴らせます。スライダーでその音だけ大きく・小さくできます。</p>
+    <div id="soundList"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="allOnBtn">全部ON</button>
+      <button class="btn" id="allOffBtn">全部OFF</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>いま鳴った音</h2>
+    <div class="log" id="log"><div>まだ何も鳴っていません。「トレーニング開始」を押してください。</div></div>
+  </div>
+
+  <div class="card">
+    <h2>戦績</h2>
+    <div class="stat-grid">
+      <div class="stat"><b id="stSessions">0回</b><span>トレーニング回数</span></div>
+      <div class="stat"><b id="stMinutes">0分</b><span>合計トレーニング時間</span></div>
+      <div class="stat"><b id="stToday">0分</b><span>今日のトレーニング時間</span></div>
+      <div class="stat"><b id="stSounds">0回</b><span>鳴った音の合計</span></div>
+    </div>
+    <p class="note" id="stNote"></p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="resetStatsBtn">戦績をリセット</button></div>
+  </div>
+
+  <footer>音はWeb Audioで合成したものです。実際の録音ではありません。咳やくしゃみは本物そっくりに聞こえるよう、ノイズと声の成分を重ねて作っています。タイミングや間隔は、実際の試験会場を想定してランダムにしています。<br>通信は初回の読み込みだけ。2回目以降はギガを使いません。</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var KEY="noise-dojo-v1";
+var SOUNDS=[
+ {id:"pencil",name:"鉛筆 コツコツ",desc:"机を鉛筆で叩く音。コッ、コッ、コッと続く。",weight:1.0,vol:0.9},
+ {id:"pen",name:"ペン カチカチ",desc:"ボールペンのノック音。カチッと鳴る。",weight:0.8,vol:0.8},
+ {id:"sharp",name:"シャーペン カチカチ",desc:"シャーペンの芯を出す音。高くて短い。",weight:0.7,vol:0.75},
+ {id:"cough",name:"咳 コホン",desc:"後ろの席からの咳。急に来る。",weight:0.35,vol:1.0},
+ {id:"sneeze",name:"くしゃみ",desc:"ハクション。大きくてびっくりする。",weight:0.12,vol:1.0},
+ {id:"sniff",name:"鼻をすする",desc:"ズッ、ズッとすする音。",weight:0.3,vol:0.85},
+ {id:"page",name:"紙をめくる",desc:"問題用紙をめくる音。パラッと鳴る。",weight:0.6,vol:0.8},
+ {id:"chair",name:"椅子のきしみ",desc:"ギッ、と椅子が鳴る音。",weight:0.35,vol:0.7},
+ {id:"eraser",name:"消しゴム",desc:"ゴシゴシと消す音。",weight:0.45,vol:0.8},
+ {id:"foot",name:"貧乏ゆすり",desc:"足をトントンと揺らす音。低い振動。",weight:0.55,vol:0.7},
+ {id:"sigh",name:"ため息",desc:"フゥーっと大きなため息。",weight:0.25,vol:0.8},
+ {id:"whisper",name:"ささやき声",desc:"小さな話し声。何を言っているか分からない。",weight:0.35,vol:0.7}
+];
+var LEVEL_MULT={1:0.6,2:1.0,3:1.9,4:3.2};
+var LEVEL_VOL={1:0.7,2:1.0,3:1.15,4:1.3};
+function load(){ try{var s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.enabled){return s;}}catch(e){} var en={}; SOUNDS.forEach(function(x){en[x.id]=true;}); var vol={}; SOUNDS.forEach(function(x){vol[x.id]=x.vol;}); return {enabled:en,vol:vol,level:2,duration:25,master:0.8,sessions:[]}; }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+var state=load();
+var ctx=null,masterGain=null,noiseBuf=null;
+var training=false,tickId=null,secId=null,startTs=0,totalSec=0,elapsedSec=0,soundCount=0,sessionSounds=0;
+function todayStr(d){ d=d||new Date(); var m=("0"+(d.getMonth()+1)).slice(-2), dd=("0"+d.getDate()).slice(-2); return d.getFullYear()+"-"+m+"-"+dd; }
+function ensureCtx(){
+ if(!ctx){
+  var AC=window.AudioContext||window.webkitAudioContext; ctx=new AC();
+  masterGain=ctx.createGain(); masterGain.gain.value=state.master; masterGain.connect(ctx.destination);
+  var len=ctx.sampleRate*2; noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate); var data=noiseBuf.getChannelData(0);
+  for(var i=0;i<len;i++) data[i]=Math.random()*2-1;
+ }
+ if(ctx.state==="suspended") ctx.resume();
+}
+function burst(o){
+ var t=ctx.currentTime+(o.when||0);
+ var src=ctx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+ var f=ctx.createBiquadFilter(); f.type=o.type||"bandpass"; f.frequency.value=o.freq||1000; f.Q.value=o.q||1;
+ var g=ctx.createGain(); var peak=(o.gain||0.5);
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.linearRampToValueAtTime(peak,t+(o.attack||0.005));
+ g.gain.exponentialRampToValueAtTime(0.0001,t+(o.dur||0.1));
+ src.connect(f); f.connect(g); g.connect(masterGain);
+ src.start(t); src.stop(t+(o.dur||0.1)+0.05);
+}
+function tone(o){
+ var t=ctx.currentTime+(o.when||0);
+ var osc=ctx.createOscillator(); osc.type=o.type||"sine"; osc.frequency.setValueAtTime(o.freq||200,t);
+ if(o.freq2) osc.frequency.exponentialRampToValueAtTime(o.freq2,t+(o.dur||0.1));
+ var g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+ g.gain.linearRampToValueAtTime(o.gain||0.4,t+(o.attack||0.005));
+ g.gain.exponentialRampToValueAtTime(0.0001,t+(o.dur||0.1));
+ osc.connect(g); g.connect(masterGain); osc.start(t); osc.stop(t+(o.dur||0.1)+0.05);
+}
+function rnd(a,b){ return a+Math.random()*(b-a); }
+var PLAY={
+ pencil:function(v){ var n=2+Math.floor(Math.random()*3); for(var i=0;i<n;i++){ var w=i*rnd(0.12,0.22); tone({freq:rnd(150,180),freq2:90,type:"sine",dur:0.07,gain:0.55*v,when:w}); burst({freq:rnd(1100,1500),q:6,dur:0.04,gain:0.5*v,when:w}); tone({freq:420,type:"triangle",dur:0.03,gain:0.18*v,when:w}); } },
+ pen:function(v){ tone({freq:1900,type:"square",dur:0.015,gain:0.32*v}); burst({type:"highpass",freq:3500,dur:0.02,gain:0.28*v}); if(Math.random()<0.4){ tone({freq:1900,type:"square",dur:0.015,gain:0.25*v,when:0.09}); } },
+ sharp:function(v){ tone({freq:2600,type:"square",dur:0.012,gain:0.28*v}); burst({freq:3200,q:4,dur:0.015,gain:0.25*v}); },
+ cough:function(v){ burst({type:"lowpass",freq:900,dur:0.09,gain:0.85*v}); tone({freq:130,freq2:90,type:"sawtooth",dur:0.09,gain:0.22*v}); burst({freq:600,q:1.2,dur:0.16,gain:0.65*v,when:0.12,attack:0.01}); tone({freq:110,freq2:80,type:"sawtooth",dur:0.16,gain:0.18*v,when:0.12}); },
+ sneeze:function(v){ burst({type:"highpass",freq:1200,dur:0.22,gain:0.16*v,attack:0.12}); burst({freq:1100,q:1,dur:0.28,gain:0.95*v,when:0.24,attack:0.01}); tone({freq:180,freq2:90,type:"sawtooth",dur:0.28,gain:0.2*v,when:0.24}); },
+ sniff:function(v){ burst({freq:1400,q:2,dur:0.16,gain:0.42*v,attack:0.03}); burst({freq:1300,q:2,dur:0.14,gain:0.36*v,when:0.22,attack:0.03}); },
+ page:function(v){ burst({freq:1700,q:0.8,dur:0.45,gain:0.48*v,attack:0.12}); burst({type:"lowpass",freq:500,dur:0.3,gain:0.18*v,when:0.05}); },
+ chair:function(v){ tone({freq:75,freq2:115,type:"sine",dur:0.55,gain:0.32*v,attack:0.08}); burst({type:"lowpass",freq:250,dur:0.5,gain:0.14*v,attack:0.08}); },
+ eraser:function(v){ for(var i=0;i<5;i++){ burst({freq:rnd(400,550),q:1.5,dur:0.07,gain:0.36*v,when:i*0.1}); } },
+ foot:function(v){ for(var i=0;i<4;i++){ var w=i*0.16; tone({freq:95,freq2:60,type:"sine",dur:0.09,gain:0.5*v,when:w}); burst({type:"lowpass",freq:200,dur:0.06,gain:0.18*v,when:w}); } },
+ sigh:function(v){ burst({type:"lowpass",freq:550,dur:0.9,gain:0.38*v,attack:0.25}); tone({freq:190,freq2:120,type:"sine",dur:0.9,gain:0.1*v,attack:0.2}); },
+ whisper:function(v){ for(var i=0;i<3;i++){ burst({freq:rnd(2200,2800),q:2.5,dur:0.18,gain:rnd(0.1,0.16)*v,when:i*0.22,attack:0.03}); } }
+};
+function playSound(id,volScale){
+ ensureCtx(); var s=null; SOUNDS.forEach(function(x){ if(x.id===id) s=x; }); if(!s) return;
+ var v=(state.vol[id]||0.8)*(volScale||1)*LEVEL_VOL[state.level];
+ if(PLAY[id]) PLAY[id](Math.min(1.2,v));
+}
+function fmt(sec){ sec=Math.max(0,Math.round(sec)); var m=Math.floor(sec/60), s=sec%60; return ("0"+m).slice(-2)+":"+("0"+s).slice(-2); }
+function renderSounds(){
+ var list=document.getElementById("soundList"); list.innerHTML="";
+ SOUNDS.forEach(function(s){
+  var row=document.createElement("div"); row.className="sound";
+  var info=document.createElement("div"); info.className="info";
+  var nm=document.createElement("div"); nm.className="name"; nm.textContent=s.name; info.appendChild(nm);
+  var ds=document.createElement("div"); ds.className="desc"; ds.textContent=s.desc; info.appendChild(ds);
+  var ctl=document.createElement("div"); ctl.className="ctl";
+  var tryBtn=document.createElement("button"); tryBtn.className="btn small"; tryBtn.textContent="試す";
+  tryBtn.addEventListener("click",function(){ playSound(s.id,1); logSound(s.name+"（試聴）"); });
+  ctl.appendChild(tryBtn);
+  var rng=document.createElement("input"); rng.type="range"; rng.min="0"; rng.max="100"; rng.value=Math.round((state.vol[s.id]||0.8)*100);
+  rng.addEventListener("input",function(){ state.vol[s.id]=rng.value/100; save(); });
+  ctl.appendChild(rng);
+  info.appendChild(ctl);
+  row.appendChild(info);
+  var tg=document.createElement("button"); tg.className="toggle"+(state.enabled[s.id]?" on":""); tg.textContent=state.enabled[s.id]?"ON":"OFF";
+  tg.addEventListener("click",function(){ state.enabled[s.id]=!state.enabled[s.id]; save(); renderSounds(); });
+  row.appendChild(tg);
+  list.appendChild(row);
+ });
+}
+function renderLevels(){
+ document.querySelectorAll("#levels button").forEach(function(b){ b.classList.toggle("on",Number(b.dataset.level)===state.level); });
+ document.querySelectorAll("#durations button").forEach(function(b){ b.classList.toggle("on",Number(b.dataset.min)===state.duration); });
+ document.getElementById("masterVol").value=Math.round(state.master*100);
+ document.getElementById("masterVal").textContent=Math.round(state.master*100)+"%";
+}
+function renderStats(){
+ var totalMin=0,totalSounds=0,todayMin=0; var today=todayStr();
+ (state.sessions||[]).forEach(function(s){ totalMin+=s.minutes||0; totalSounds+=s.sounds||0; if(s.date===today) todayMin+=s.minutes||0; });
+ document.getElementById("stSessions").textContent=(state.sessions||[]).length+"回";
+ document.getElementById("stMinutes").textContent=totalMin+"分";
+ document.getElementById("stToday").textContent=todayMin+"分";
+ document.getElementById("stSounds").textContent=totalSounds+"回";
+ document.getElementById("stNote").textContent=(state.sessions||[]).length? "LV"+state.level+"で続けると、少しずつ気にならなくなります。無理にLV4に上げなくて大丈夫です。":"まだ記録がありません。10分だけでも、やってみてください。";
+}
+function logSound(name){
+ var log=document.getElementById("log");
+ if(log.children.length===1 && log.textContent.indexOf("まだ何も")>=0) log.innerHTML="";
+ var d=document.createElement("div");
+ var now=new Date(); var t=("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2)+":"+("0"+now.getSeconds()).slice(-2);
+ d.innerHTML=""; var tm=document.createElement("time"); tm.textContent=t; d.appendChild(tm);
+ var sp=document.createElement("span"); sp.textContent=name; d.appendChild(sp);
+ log.prepend(d);
+ while(log.children.length>6) log.removeChild(log.lastChild);
+}
+function tick(){
+ if(!training) return;
+ var mult=LEVEL_MULT[state.level]||1;
+ SOUNDS.forEach(function(s){
+  if(!state.enabled[s.id]) return;
+  var p=0.02*mult*s.weight;
+  if(Math.random()<p){ playSound(s.id,1); soundCount++; sessionSounds++; logSound(s.name); }
+ });
+}
+function updateTimer(){
+ var el=document.getElementById("timerBig");
+ if(!training){ el.textContent=state.duration? fmt(state.duration*60):"--:--"; document.getElementById("barFill").style.width="0%"; return; }
+ if(totalSec>0){ var rem=totalSec-elapsedSec; el.textContent=fmt(rem); document.getElementById("barFill").style.width=Math.min(100,(elapsedSec/totalSec*100))+"%"; }
+ else { el.textContent=fmt(elapsedSec); document.getElementById("barFill").style.width="0%"; }
+}
+function startTraining(){
+ ensureCtx(); training=true; startTs=Date.now(); elapsedSec=0; soundCount=0; sessionSounds=0;
+ totalSec=state.duration? state.duration*60:0;
+ document.getElementById("status").classList.add("live");
+ document.getElementById("status").innerHTML='<span class="dot"></span>トレーニング中 — LV'+state.level+'・'+(state.duration? state.duration+"分":"時間なし");
+ document.getElementById("startBtn").textContent="停止する";
+ document.getElementById("startBtn").classList.add("stop");
+ document.getElementById("sessionInfo").textContent="音が鳴っても、気にせず続けてください。気が散った回数ではなく、続けた時間が大事です。";
+ tickId=setInterval(tick,700);
+ secId=setInterval(function(){ elapsedSec++; updateTimer(); if(totalSec>0 && elapsedSec>=totalSec){ stopTraining(true); } },1000);
+ updateTimer();
+}
+function stopTraining(finished){
+ if(!training) return; training=false;
+ clearInterval(tickId); clearInterval(secId);
+ var minutes=Math.max(1,Math.round(elapsedSec/60));
+ if(elapsedSec>=60 || finished){
+  state.sessions.push({date:todayStr(),minutes:minutes,level:state.level,sounds:sessionSounds});
+  save();
+ }
+ document.getElementById("status").classList.remove("live");
+ document.getElementById("status").innerHTML='<span class="dot"></span>'+(finished?"完了しました。お疲れ様でした。":"停止しました");
+ document.getElementById("startBtn").textContent="トレーニング開始";
+ document.getElementById("startBtn").classList.remove("stop");
+ document.getElementById("sessionInfo").textContent=finished? minutes+"分、"+sessionSounds+"回の音の中で続けられました。":"途中で止めても大丈夫です。次はもう少しだけ長くやってみてください。";
+ renderStats(); updateTimer();
+}
+document.getElementById("startBtn").addEventListener("click",function(){ if(training) stopTraining(false); else startTraining(); });
+document.querySelectorAll("#levels button").forEach(function(b){ b.addEventListener("click",function(){ state.level=Number(b.dataset.level); save(); renderLevels(); }); });
+document.querySelectorAll("#durations button").forEach(function(b){ b.addEventListener("click",function(){ state.duration=Number(b.dataset.min); save(); renderLevels(); updateTimer(); }); });
+document.getElementById("masterVol").addEventListener("input",function(e){ state.master=e.target.value/100; if(masterGain) masterGain.gain.value=state.master; document.getElementById("masterVal").textContent=e.target.value+"%"; save(); });
+document.getElementById("allOnBtn").addEventListener("click",function(){ SOUNDS.forEach(function(s){state.enabled[s.id]=true;}); save(); renderSounds(); });
+document.getElementById("allOffBtn").addEventListener("click",function(){ SOUNDS.forEach(function(s){state.enabled[s.id]=false;}); save(); renderSounds(); });
+document.getElementById("presetExam").addEventListener("click",function(){ state.level=3; state.duration=50; SOUNDS.forEach(function(s){state.enabled[s.id]=true;}); save(); renderLevels(); renderSounds(); updateTimer(); });
+document.getElementById("presetEasy").addEventListener("click",function(){ state.level=1; state.duration=10; SOUNDS.forEach(function(s){state.enabled[s.id]=(s.id==="pencil"||s.id==="cough"||s.id==="pen");}); save(); renderLevels(); renderSounds(); updateTimer(); });
+document.getElementById("presetFocus").addEventListener("click",function(){ state.level=2; state.duration=25; SOUNDS.forEach(function(s){state.enabled[s.id]=true;}); save(); renderLevels(); renderSounds(); updateTimer(); });
+document.getElementById("resetStatsBtn").addEventListener("click",function(){ if(confirm("戦績をすべて消しますか？")){ state.sessions=[]; save(); renderStats(); } });
+if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); }); }
+renderSounds(); renderLevels(); renderStats(); updateTimer();
+})();
+</script>
+</body>
+</html>
