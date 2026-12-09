@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CHUNK">
+<title>CHUNK — チャンク速読</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#050505;--card:#0d0d0d;--line:#2a2a2a;--text:#fff;--muted:#a8a8a8;--red:#e10600;--yellow:#fff3b0}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:18px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%)}
+header{padding:20px 16px 10px;max-width:720px;margin:0 auto}
+h1{margin:0;font-size:44px;font-weight:900;letter-spacing:.02em;line-height:1}
+h1 span{color:var(--red)}
+.sub{color:var(--muted);font-size:15px;margin-top:8px}
+main{max-width:720px;margin:0 auto;padding:10px 16px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.step{font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--red)}
+h2{margin:4px 0 10px;font-size:24px}
+label{display:block;font-size:15px;color:var(--muted);margin:12px 0 6px;font-weight:700}
+textarea,select,input[type=number]{width:100%;background:#000;color:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:18px;font-family:inherit}
+textarea{min-height:150px;resize:vertical;line-height:1.6}
+select,input[type=number]{min-height:54px}
+button{background:#fff;color:#000;border:0;border-radius:10px;padding:16px 18px;font-size:18px;font-weight:800;font-family:inherit;cursor:pointer;min-height:56px}
+button:active{transform:scale(.98)}
+button.red{background:var(--red);color:#fff}
+button.ghost{background:#1a1a1a;color:#fff;border:1px solid var(--line)}
+button:disabled{opacity:.35}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+.note{color:var(--muted);font-size:14px;margin-top:8px}
+#preview{font-size:20px;line-height:1.9;word-break:break-word}
+#preview .bar{color:var(--red);font-weight:900;padding:0 2px}
+#preview .ck{cursor:pointer;border-radius:6px;padding:2px 1px}
+#preview .ck:active{background:#333}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+#stage{min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;background:#000;border:1px solid var(--line);border-radius:14px;padding:24px 14px;margin-top:12px}
+#flash{font-weight:800;line-height:1.35;word-break:break-word}
+#guided{text-align:left;line-height:1.9;word-break:break-word;display:none}
+#guided .g{border-radius:4px;padding:1px 2px}
+#guided .g.done{color:#666}
+#guided .g.now{background:var(--yellow);color:#000;font-weight:800;text-decoration:underline}
+#guided .bar{color:var(--red);font-weight:900}
+#progress{font-size:20px;font-weight:900}
+#state{color:var(--muted);font-size:15px}
+.controls{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(5,5,5,.97);border-top:2px solid var(--red);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.controls .inner{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.controls button{flex:1;padding:14px 6px;font-size:17px}
+.controls .prog{flex:0 0 auto;text-align:center;min-width:76px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>CHUNK<span> |</span></h1>
+  <div class="sub">英文をまとまりごとに前から処理する練習です。貼ればその場で区切ります。ネット不要、オフラインで使えます。</div>
+</header>
+<main>
+  <section class="card">
+    <div class="step">STEP 1</div>
+    <h2>英文を貼る</h2>
+    <textarea id="src" placeholder="英文をここに貼る" autocomplete="off"></textarea>
+    <div class="note">すでに「|」で区切られた英文を貼った場合は、その区切りのまま使います。</div>
+    <label for="mode">チャンクの決め方</label>
+    <select id="mode">
+      <option value="words">語数を目安にする</option>
+      <option value="sense">Sense Group優先（長すぎれば再分割）</option>
+    </select>
+    <div id="targetWrap">
+      <label for="target">1チャンクの目安</label>
+      <select id="target">
+        <option value="3">3語</option>
+        <option value="4" selected>4語</option>
+        <option value="5">5語</option>
+        <option value="6">6語</option>
+      </select>
+      <div class="note">語数をそろえるため、意味のまとまりをできるだけ保ちながら、句や節の途中で区切ることがあります。</div>
+    </div>
+    <div style="height:12px"></div>
+    <button id="chunkBtn" class="red" style="width:100%">チャンクに分ける</button>
+  </section>
+
+  <section class="card hidden" id="previewCard">
+    <div class="step">STEP 2</div>
+    <h2>区切りを確認する</h2>
+    <div id="preview"></div>
+    <div class="note" id="previewNote"></div>
+    <div class="note">チャンクをタップすると、次のチャンクとくっつきます。くっつけすぎたら「チャンクに分ける」をもう一度押してください。</div>
+  </section>
+
+  <section class="card hidden" id="readCard">
+    <div class="step">STEP 3</div>
+    <h2>読む</h2>
+    <div class="row">
+      <div>
+        <label for="wpm">WPM</label>
+        <input type="number" id="wpm" value="250" min="30" max="1200" step="10" inputmode="numeric">
+      </div>
+      <div>
+        <label for="display">表示</label>
+        <select id="display">
+          <option value="flash">Chunk Flash</option>
+          <option value="guided">Guided Reading</option>
+        </select>
+      </div>
+    </div>
+    <label for="flashSize">Chunk Flashの文字サイズ <span id="flashSizeVal"></span></label>
+    <input type="range" id="flashSize" min="24" max="80" value="46">
+    <label for="guidedSize">Guided Readingの文字サイズ <span id="guidedSizeVal"></span></label>
+    <input type="range" id="guidedSize" min="16" max="38" value="20">
+    <div id="stage">
+      <div id="flash">—</div>
+      <div id="guided"></div>
+    </div>
+    <div class="note">Chunk Flashでは文末も表示境界として扱い、1チャンクが次の文をまたがないようにします。</div>
+  </section>
+
+  <section class="card">
+    <div class="step">DATA</div>
+    <h2>バックアップ</h2>
+    <div class="note" style="margin:0 0 12px">英文と設定はこの端末の中だけに保存されます。ホーム画面のアイコンを消して追加し直すと消えるおそれがあるので、その前に書き出してください。</div>
+    <div class="row">
+      <button id="exportBtn" class="ghost">書き出す</button>
+      <button id="importBtn" class="ghost">読み込む</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+  </section>
+</main>
+
+<div class="controls hidden" id="controls">
+  <div class="inner">
+    <div class="prog"><div id="progress">0 / 0</div><div id="state">一時停止中</div></div>
+    <button id="prevBtn" class="ghost">‹ 前</button>
+    <button id="playBtn" class="red">▶ 開始・再開</button>
+    <button id="pauseBtn" class="ghost" disabled>⏸ 一時停止</button>
+    <button id="nextBtn" class="ghost">次 ›</button>
+    <button id="restartBtn" class="ghost">↺ 最初から</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+//CHUNK-LOGIC-START
+const BREAK_STRONG = new Set(("because although though when whenever while if unless until since whereas " +
+  "which who whom whose where why how that whether before after as than so but and or nor yet " +
+  "however therefore moreover meanwhile instead otherwise nevertheless nonetheless consequently furthermore " +
+  "in on at to for with from by into onto upon over under between among through during without within " +
+  "against toward towards across behind beyond per via about above below around near off out up down").split(" "));
+const BREAK_WEAK = new Set(("the a an this that these those my your his her its our their some any each every " +
+  "i you he she it we they there here then now also just even still already").split(" "));
+const NO_END = new Set(("the a an of to in on at for with from by and or but if as than that which who " +
+  "is are was were be been being am do does did have has had will would can could shall should may might must " +
+  "my your his her its our their this these those very more most much many").split(" "));
+const NO_BREAK_BEFORE = new Set("of n't 's 're 've 'll 'd 'm".split(" "));
+
+function cleanWord(w){ return w.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g,""); }
+
+function splitSentences(text){
+  const parts = text.replace(/\s+/g," ").trim().match(/[^.!?]+[.!?]+["'”’)]*\s*|[^.!?]+$/g);
+  return (parts||[]).map(s=>s.trim()).filter(Boolean);
+}
+
+function chunkSentence(sentence, target, sense){
+  const words = sentence.split(/\s+/).filter(Boolean);
+  const n = words.length;
+  if(n===0) return [];
+  const maxLen = sense ? 9 : target+3;
+  const goal = sense ? 5 : target;
+  const INF = 1e9;
+  const dp = new Array(n+1).fill(INF); dp[0]=0;
+  const back = new Array(n+1).fill(-1);
+  for(let i=0;i<n;i++){
+    if(dp[i]>=INF) continue;
+    for(let len=1; len<=maxLen && i+len<=n; len++){
+      const j=i+len;
+      let cost = Math.pow(len-goal,2) * (sense?0.55:1.0);
+      if(len===1) cost += 2.2;
+      if(sense && len>7) cost += (len-7)*3;
+      const last = cleanWord(words[j-1]);
+      if(j<n){
+        const next = cleanWord(words[j]);
+        if(/[,;:]$/.test(words[j-1].replace(/["'”’)]+$/,""))) cost -= (len>=3 ? 4 : 0.5);
+        if(BREAK_STRONG.has(next)) cost -= 3.2;
+        else if(BREAK_WEAK.has(next)) cost -= 0.8;
+        else cost += 1.6;
+        if(NO_BREAK_BEFORE.has(next)) cost += 9;
+        if(NO_END.has(last)) cost += 7;
+        if(/^(is|are|was|were|be|been|being|am)$/.test(next)) cost += 2.5;
+      } else {
+        if(NO_END.has(last)) cost += 3;
+      }
+      if(dp[i]+cost < dp[j]){ dp[j]=dp[i]+cost; back[j]=i; }
+    }
+  }
+  const chunks=[]; let j=n;
+  while(j>0){ const i=back[j]<0?0:back[j]; chunks.unshift(words.slice(i,j).join(" ")); j=i; }
+  return chunks;
+}
+
+function chunkText(text, mode, target){
+  const t = (text||"").trim();
+  if(!t) return [];
+  if(t.includes("|")){
+    return t.split("|").map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean);
+  }
+  const sense = mode==="sense";
+  const out=[];
+  for(const para of t.split(/\n+/)){
+    for(const s of splitSentences(para)){
+      out.push(...chunkSentence(s, target, sense));
+    }
+  }
+  return out;
+}
+//CHUNK-LOGIC-END
+
+const $ = id => document.getElementById(id);
+const els = {src:$("src"),mode:$("mode"),target:$("target"),targetWrap:$("targetWrap"),
+  previewCard:$("previewCard"),preview:$("preview"),previewNote:$("previewNote"),
+  readCard:$("readCard"),wpm:$("wpm"),display:$("display"),
+  flashSize:$("flashSize"),guidedSize:$("guidedSize"),
+  flashSizeVal:$("flashSizeVal"),guidedSizeVal:$("guidedSizeVal"),
+  flash:$("flash"),guided:$("guided"),controls:$("controls"),
+  progress:$("progress"),state:$("state"),play:$("playBtn"),pause:$("pauseBtn")};
+
+let chunks=[], idx=0, timer=null, playing=false;
+const KEY="chunk-app-v1";
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({
+    src:els.src.value, mode:els.mode.value, target:els.target.value,
+    wpm:els.wpm.value, display:els.display.value,
+    flashSize:els.flashSize.value, guidedSize:els.guidedSize.value,
+    chunks:chunks
+  })); }catch(e){}
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||"null"); if(!d) return;
+    if(d.src) els.src.value=d.src;
+    if(d.mode) els.mode.value=d.mode;
+    if(d.target) els.target.value=d.target;
+    if(d.wpm) els.wpm.value=d.wpm;
+    if(d.display) els.display.value=d.display;
+    if(d.flashSize) els.flashSize.value=d.flashSize;
+    if(d.guidedSize) els.guidedSize.value=d.guidedSize;
+    if(Array.isArray(d.chunks) && d.chunks.length){ chunks=d.chunks; showAll(); }
+  }catch(e){}
+}
+
+function esc(s){ return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function renderPreview(){
+  els.preview.innerHTML = chunks.map((c,i)=>
+    `<span class="ck" data-i="${i}">${esc(c)}</span>`).join('<span class="bar"> | </span>');
+  const words = chunks.join(" ").split(/\s+/).filter(Boolean).length;
+  els.previewNote.textContent = `${chunks.length}チャンク ／ ${words}語`;
+  els.preview.querySelectorAll(".ck").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const i=+el.dataset.i;
+      if(i<chunks.length-1){
+        chunks.splice(i,2,chunks[i]+" "+chunks[i+1]);
+        idx=Math.min(idx,chunks.length-1);
+        renderPreview(); renderStage(); save();
+      }
+    });
+  });
+}
+
+function renderStage(){
+  const guided = els.display.value==="guided";
+  els.flash.style.display = guided ? "none" : "block";
+  els.guided.style.display = guided ? "block" : "none";
+  els.flash.style.fontSize = els.flashSize.value+"px";
+  els.guided.style.fontSize = els.guidedSize.value+"px";
+  els.flashSizeVal.textContent = els.flashSize.value;
+  els.guidedSizeVal.textContent = els.guidedSize.value;
+  els.flash.textContent = chunks[idx] || "—";
+  els.guided.innerHTML = chunks.map((c,i)=>
+    `<span class="g ${i<idx?"done":i===idx?"now":""}">${esc(c)}</span>`).join('<span class="bar"> | </span>');
+  const now = els.guided.querySelector(".now");
+  if(now && guided) now.scrollIntoView({block:"nearest"});
+  els.progress.textContent = chunks.length ? `${idx+1} / ${chunks.length}` : "0 / 0";
+  els.state.textContent = playing ? "再生中" : (idx>=chunks.length-1 && chunks.length ? "最後です" : "一時停止中");
+  els.play.disabled = playing || !chunks.length;
+  els.pause.disabled = !playing;
+}
+
+function showAll(){
+  els.previewCard.classList.remove("hidden");
+  els.readCard.classList.remove("hidden");
+  els.controls.classList.remove("hidden");
+  renderPreview(); renderStage();
+}
+
+function stopTimer(){ if(timer){ clearTimeout(timer); timer=null; } playing=false; }
+function schedule(){
+  stopTimer(); playing=true; renderStage();
+  const wpm = Math.max(30, Math.min(1200, +els.wpm.value||250));
+  const words = (chunks[idx]||"").split(/\s+/).filter(Boolean).length || 1;
+  const ms = Math.max(280, words/wpm*60000);
+  timer=setTimeout(()=>{
+    if(idx<chunks.length-1){ idx++; schedule(); }
+    else { stopTimer(); renderStage(); }
+  }, ms);
+}
+
+$("chunkBtn").addEventListener("click",()=>{
+  stopTimer();
+  chunks = chunkText(els.src.value, els.mode.value, +els.target.value);
+  idx=0;
+  if(!chunks.length){ alert("英文を貼ってください。"); return; }
+  showAll(); save();
+  els.readCard.scrollIntoView({behavior:"smooth"});
+});
+els.mode.addEventListener("change",()=>{
+  els.targetWrap.style.display = els.mode.value==="sense" ? "none" : "block"; save();
+});
+[els.src,els.target,els.wpm,els.display,els.flashSize,els.guidedSize].forEach(el=>{
+  el.addEventListener("input",()=>{ renderStage(); save(); });
+  el.addEventListener("change",()=>{ renderStage(); save(); });
+});
+els.play.addEventListener("click",()=>{
+  if(idx>=chunks.length-1) idx=0;
+  schedule();
+});
+els.pause.addEventListener("click",()=>{ stopTimer(); renderStage(); });
+$("prevBtn").addEventListener("click",()=>{ stopTimer(); idx=Math.max(0,idx-1); renderStage(); });
+$("nextBtn").addEventListener("click",()=>{ stopTimer(); idx=Math.min(chunks.length-1,idx+1); renderStage(); });
+$("restartBtn").addEventListener("click",()=>{ stopTimer(); idx=0; renderStage(); });
+els.flash.addEventListener("click",()=>{ if(playing){ stopTimer(); renderStage(); } else if(chunks.length){ if(idx>=chunks.length-1) idx=0; schedule(); } });
+
+$("exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([localStorage.getItem(KEY)||"{}"],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="chunk-backup-"+new Date().toISOString().slice(0,10)+".json";
+  a.click(); URL.revokeObjectURL(a.href);
+});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    const d=JSON.parse(t);
+    if(typeof d!=="object"||d===null||typeof d.src!=="string") throw new Error("bad");
+    if(!confirm("今の英文と設定を、読み込んだ内容で置き換えますか？")) return;
+    localStorage.setItem(KEY,JSON.stringify(d));
+    chunks=[]; idx=0; load();
+    els.targetWrap.style.display = els.mode.value==="sense" ? "none" : "block";
+    alert("読み込みました。");
+  }).catch(()=>alert("読み込めませんでした。ファイルが違うようです。"));
+  e.target.value="";
+});
+
+load();
+els.targetWrap.style.display = els.mode.value==="sense" ? "none" : "block";
+renderStage();
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
