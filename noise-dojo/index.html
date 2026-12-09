@@ -101,7 +101,7 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
     <div style="margin-top:18px">
       <button class="big-btn" id="startBtn">トレーニング開始</button>
     </div>
-    <p class="note">最初は音量を小さめにしてください。イヤホンでもスピーカーでも使えます。音はすべてこの端末の中で合成しています。録音ファイルは使っていないので、ギガを使わずオフラインで動きます。</p>
+    <p class="note">最初は音量を小さめにしてください。イヤホンでもスピーカーでも使えます。音はすべて本物の録音です。初回に読み込んだあとは、ギガを使わずオフラインで動きます。</p>
   </div>
 
   <div class="card">
@@ -140,7 +140,12 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
     <div class="row" style="margin-top:10px"><button class="btn" id="resetStatsBtn">戦績をリセット</button></div>
   </div>
 
-  <footer>音はWeb Audioで合成したものです。実際の録音ではありません。咳やくしゃみは本物そっくりに聞こえるよう、ノイズと声の成分を重ねて作っています。タイミングや間隔は、実際の試験会場を想定してランダムにしています。<br>通信は初回の読み込みだけ。2回目以降はギガを使いません。</footer>
+  <div class="card">
+    <h2>音の出典</h2>
+    <p class="note">紙をめくる音：Turning_many_pages by HollowRiku, CC BY 3.0 ／ 鼻をすする音：01613 sniffing by Robinhood76, CC BY-NC 4.0（非商用のみ）／ そのほかの音はパブリックドメインまたはCC0、DailySounds（クレジット任意）です。詳しくは sounds/SOURCES.md をご覧ください。</p>
+  </div>
+
+  <footer>音はすべて本物の録音です。タイミングや間隔は、実際の試験会場を想定してランダムにしています。出典とライセンスは下の「音の出典」をご覧ください。<br>通信は初回の読み込みだけ。2回目以降はギガを使いません。</footer>
 </main>
 <script>
 (function(){
@@ -165,57 +170,39 @@ var LEVEL_VOL={1:0.7,2:1.0,3:1.15,4:1.3};
 function load(){ try{var s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.enabled){return s;}}catch(e){} var en={}; SOUNDS.forEach(function(x){en[x.id]=true;}); var vol={}; SOUNDS.forEach(function(x){vol[x.id]=x.vol;}); return {enabled:en,vol:vol,level:2,duration:25,master:0.8,sessions:[]}; }
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
 var state=load();
-var ctx=null,masterGain=null,noiseBuf=null;
+var ctx=null,masterGain=null;
+var buffers={};
 var training=false,tickId=null,secId=null,startTs=0,totalSec=0,elapsedSec=0,soundCount=0,sessionSounds=0;
 function todayStr(d){ d=d||new Date(); var m=("0"+(d.getMonth()+1)).slice(-2), dd=("0"+d.getDate()).slice(-2); return d.getFullYear()+"-"+m+"-"+dd; }
 function ensureCtx(){
  if(!ctx){
   var AC=window.AudioContext||window.webkitAudioContext; ctx=new AC();
   masterGain=ctx.createGain(); masterGain.gain.value=state.master; masterGain.connect(ctx.destination);
-  var len=ctx.sampleRate*2; noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate); var data=noiseBuf.getChannelData(0);
-  for(var i=0;i<len;i++) data[i]=Math.random()*2-1;
  }
  if(ctx.state==="suspended") ctx.resume();
+ loadSounds();
 }
-function burst(o){
- var t=ctx.currentTime+(o.when||0);
- var src=ctx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
- var f=ctx.createBiquadFilter(); f.type=o.type||"bandpass"; f.frequency.value=o.freq||1000; f.Q.value=o.q||1;
- var g=ctx.createGain(); var peak=(o.gain||0.5);
- g.gain.setValueAtTime(0.0001,t);
- g.gain.linearRampToValueAtTime(peak,t+(o.attack||0.005));
- g.gain.exponentialRampToValueAtTime(0.0001,t+(o.dur||0.1));
- src.connect(f); f.connect(g); g.connect(masterGain);
- src.start(t); src.stop(t+(o.dur||0.1)+0.05);
+function loadSounds(){
+ if(!ctx) return;
+ SOUNDS.forEach(function(s){
+  if(s.id in buffers) return;
+  buffers[s.id]=null;
+  fetch("./sounds/"+s.id+".mp3").then(function(r){ return r.arrayBuffer(); }).then(function(buf){ return ctx.decodeAudioData(buf); }).then(function(decoded){ buffers[s.id]=decoded; }).catch(function(){ buffers[s.id]=false; });
+ });
 }
-function tone(o){
- var t=ctx.currentTime+(o.when||0);
- var osc=ctx.createOscillator(); osc.type=o.type||"sine"; osc.frequency.setValueAtTime(o.freq||200,t);
- if(o.freq2) osc.frequency.exponentialRampToValueAtTime(o.freq2,t+(o.dur||0.1));
- var g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
- g.gain.linearRampToValueAtTime(o.gain||0.4,t+(o.attack||0.005));
- g.gain.exponentialRampToValueAtTime(0.0001,t+(o.dur||0.1));
- osc.connect(g); g.connect(masterGain); osc.start(t); osc.stop(t+(o.dur||0.1)+0.05);
-}
-function rnd(a,b){ return a+Math.random()*(b-a); }
-var PLAY={
- pencil:function(v){ var n=2+Math.floor(Math.random()*3); for(var i=0;i<n;i++){ var w=i*rnd(0.12,0.22); tone({freq:rnd(150,180),freq2:90,type:"sine",dur:0.07,gain:0.55*v,when:w}); burst({freq:rnd(1100,1500),q:6,dur:0.04,gain:0.5*v,when:w}); tone({freq:420,type:"triangle",dur:0.03,gain:0.18*v,when:w}); } },
- pen:function(v){ tone({freq:1900,type:"square",dur:0.015,gain:0.32*v}); burst({type:"highpass",freq:3500,dur:0.02,gain:0.28*v}); if(Math.random()<0.4){ tone({freq:1900,type:"square",dur:0.015,gain:0.25*v,when:0.09}); } },
- sharp:function(v){ tone({freq:2600,type:"square",dur:0.012,gain:0.28*v}); burst({freq:3200,q:4,dur:0.015,gain:0.25*v}); },
- cough:function(v){ burst({type:"lowpass",freq:900,dur:0.09,gain:0.85*v}); tone({freq:130,freq2:90,type:"sawtooth",dur:0.09,gain:0.22*v}); burst({freq:600,q:1.2,dur:0.16,gain:0.65*v,when:0.12,attack:0.01}); tone({freq:110,freq2:80,type:"sawtooth",dur:0.16,gain:0.18*v,when:0.12}); },
- sneeze:function(v){ burst({type:"highpass",freq:1200,dur:0.22,gain:0.16*v,attack:0.12}); burst({freq:1100,q:1,dur:0.28,gain:0.95*v,when:0.24,attack:0.01}); tone({freq:180,freq2:90,type:"sawtooth",dur:0.28,gain:0.2*v,when:0.24}); },
- sniff:function(v){ burst({freq:1400,q:2,dur:0.16,gain:0.42*v,attack:0.03}); burst({freq:1300,q:2,dur:0.14,gain:0.36*v,when:0.22,attack:0.03}); },
- page:function(v){ burst({freq:1700,q:0.8,dur:0.45,gain:0.48*v,attack:0.12}); burst({type:"lowpass",freq:500,dur:0.3,gain:0.18*v,when:0.05}); },
- chair:function(v){ tone({freq:75,freq2:115,type:"sine",dur:0.55,gain:0.32*v,attack:0.08}); burst({type:"lowpass",freq:250,dur:0.5,gain:0.14*v,attack:0.08}); },
- eraser:function(v){ for(var i=0;i<5;i++){ burst({freq:rnd(400,550),q:1.5,dur:0.07,gain:0.36*v,when:i*0.1}); } },
- foot:function(v){ for(var i=0;i<4;i++){ var w=i*0.16; tone({freq:95,freq2:60,type:"sine",dur:0.09,gain:0.5*v,when:w}); burst({type:"lowpass",freq:200,dur:0.06,gain:0.18*v,when:w}); } },
- sigh:function(v){ burst({type:"lowpass",freq:550,dur:0.9,gain:0.38*v,attack:0.25}); tone({freq:190,freq2:120,type:"sine",dur:0.9,gain:0.1*v,attack:0.2}); },
- whisper:function(v){ for(var i=0;i<3;i++){ burst({freq:rnd(2200,2800),q:2.5,dur:0.18,gain:rnd(0.1,0.16)*v,when:i*0.22,attack:0.03}); } }
-};
 function playSound(id,volScale){
  ensureCtx(); var s=null; SOUNDS.forEach(function(x){ if(x.id===id) s=x; }); if(!s) return;
+ var buf=buffers[id];
+ if(!buf){
+  if(buf===false) return;
+  loadSounds();
+  setTimeout(function(){ playSound(id,volScale); },300);
+  return;
+ }
  var v=(state.vol[id]||0.8)*(volScale||1)*LEVEL_VOL[state.level];
- if(PLAY[id]) PLAY[id](Math.min(1.2,v));
+ var src=ctx.createBufferSource(); src.buffer=buf;
+ var g=ctx.createGain(); g.gain.value=Math.min(1.2,v);
+ src.connect(g); g.connect(masterGain); src.start();
 }
 function fmt(sec){ sec=Math.max(0,Math.round(sec)); var m=Math.floor(sec/60), s=sec%60; return ("0"+m).slice(-2)+":"+("0"+s).slice(-2); }
 function renderSounds(){
@@ -319,6 +306,7 @@ document.getElementById("presetFocus").addEventListener("click",function(){ stat
 document.getElementById("resetStatsBtn").addEventListener("click",function(){ if(confirm("戦績をすべて消しますか？")){ state.sessions=[]; save(); renderStats(); } });
 if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); }); }
 renderSounds(); renderLevels(); renderStats(); updateTimer();
+try{ ensureCtx(); }catch(e){}
 })();
 </script>
 </body>
