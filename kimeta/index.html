@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KIMETA">
+<title>KIMETA — 決めたことリマインド</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#050505;--card:#0d0d0d;--line:#2a2a2a;--text:#fff;--muted:#a8a8a8;--red:#e10600}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:18px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%)}
+header{padding:22px 16px 10px;max-width:720px;margin:0 auto}
+h1{margin:0;font-size:48px;font-weight:900;letter-spacing:.02em;line-height:1}
+h1 span{color:var(--red)}
+.sub{color:var(--muted);font-size:16px;margin-top:10px}
+main{max-width:720px;margin:0 auto;padding:10px 16px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin:14px 0}
+.step{font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--red)}
+h2{margin:4px 0 10px;font-size:24px}
+label{display:block;font-size:15px;color:var(--muted);margin:12px 0 6px;font-weight:700}
+input[type=text]{width:100%;background:#000;color:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;font-size:20px;font-family:inherit}
+button{background:#fff;color:#000;border:0;border-radius:10px;padding:16px 18px;font-size:18px;font-weight:800;font-family:inherit;cursor:pointer;min-height:56px}
+button:active{transform:scale(.98)}
+button.red{background:var(--red);color:#fff}
+button.ghost{background:#1a1a1a;color:#fff;border:1px solid var(--line)}
+button:disabled{opacity:.35}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+.note{color:var(--muted);font-size:15px;margin-top:10px;line-height:1.6}
+.big{font-size:17px;font-weight:800;letter-spacing:.12em;color:var(--red)}
+#bigText{font-size:clamp(34px,9vw,56px);font-weight:900;line-height:1.35;word-break:break-word;min-height:120px;display:flex;align-items:center}
+#bigText.empty{font-size:30px;color:var(--muted)}
+#bigNav{display:flex;gap:10px;align-items:center;margin-top:14px}
+#bigNav button{flex:1}
+#bigProg{flex:0 0 auto;text-align:center;min-width:84px;font-size:20px;font-weight:900}
+#bigDone{width:100%;margin-top:10px;min-height:64px;font-size:20px}
+.item{display:flex;gap:12px;align-items:flex-start;background:#000;border:1px solid var(--line);border-radius:12px;padding:16px 14px;margin:10px 0}
+.item .txt{flex:1;font-size:20px;font-weight:700;line-height:1.5;word-break:break-word}
+.item .meta{font-size:13px;color:var(--muted);font-weight:400;margin-top:4px}
+.item button{flex:0 0 auto;min-height:52px;padding:12px 14px;font-size:16px}
+.item.done{opacity:.55}
+.item.done .txt{text-decoration:line-through}
+.count{font-size:18px;font-weight:900}
+.count b{color:var(--red);font-size:26px}
+#wpPreview{width:100%;max-width:360px;display:block;margin:14px auto 0;border:1px solid var(--line);border-radius:12px}
+#wpDownload{display:none;width:100%;margin-top:12px;text-align:center;text-decoration:none;background:var(--red);color:#fff;border-radius:10px;padding:16px 18px;font-size:18px;font-weight:800;min-height:56px}
+ol.steps{margin:10px 0 0;padding-left:22px;color:var(--muted);font-size:16px;line-height:1.8}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>KIMETA<span> |</span></h1>
+  <div class="sub">決めたことを、ぶち込む。開くたびに、大きく思い出す。通知は使いません。おやすみモードでも大丈夫です。</div>
+</header>
+<main>
+  <section class="card">
+    <div class="step">STEP 1</div>
+    <h2>決めたことを、ぶち込む</h2>
+    <input type="text" id="input" placeholder="例：22時半に寝る" autocomplete="off" maxlength="80">
+    <div style="height:12px"></div>
+    <button id="addBtn" class="red" style="width:100%">ぶち込む</button>
+    <div class="note">1行だけです。期限や分類はいりません。入れたものは、終わるまで毎回出ます。</div>
+  </section>
+
+  <section class="card">
+    <div class="step">STEP 2</div>
+    <h2>開いたら、大きく出る</h2>
+    <div class="count">残り <b id="leftCount">0</b> 件</div>
+    <div style="height:14px"></div>
+    <div id="bigText" class="empty">まだ、決めたことはありません。</div>
+    <div id="bigNav">
+      <button id="prevBtn" class="ghost">‹ 前へ</button>
+      <div id="bigProg">—</div>
+      <button id="nextBtn" class="ghost">次へ ›</button>
+    </div>
+    <button id="bigDone" class="red">やった</button>
+    <div class="note">この画面が、リマインドです。通知が来なくても、開けば必ず目に入ります。ホーム画面に追加して、ドックに入れておくのがおすすめです。</div>
+  </section>
+
+  <section class="card">
+    <div class="step">一覧</div>
+    <h2>決めたこと</h2>
+    <div id="list"></div>
+    <div id="doneWrap" class="hidden">
+      <h2 style="margin-top:18px">終わったもの</h2>
+      <div id="doneList"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="step">STEP 3</div>
+    <h2>壁紙にする</h2>
+    <p class="note" style="margin-top:0">残っている決めたことを、大きな文字の壁紙にします。ロック画面に設定すれば、通知がなくても、スマホを開くたびに目に入ります。</p>
+    <button id="wpBtn" class="red" style="width:100%">壁紙を作る</button>
+    <img id="wpPreview" class="hidden" alt="壁紙の見本">
+    <a id="wpDownload" download="kimeta-wallpaper.png">壁紙を保存する</a>
+    <ol class="steps">
+      <li>「壁紙を作る」を押して、見本を確認する</li>
+      <li>「壁紙を保存する」を押して、写真に保存する</li>
+      <li>写真アプリで開き、「共有」→「壁紙に設定」→「ロック画面」を選ぶ</li>
+    </ol>
+    <div class="note">iPhoneでは、アプリから直接ロック画面の壁紙を設定することはできません。そのため、写真として保存して、写真アプリから設定する形です。壁紙は最大6件まで入ります。7件以上ある場合は、上の6件と「あと○件」と出ます。</div>
+  </section>
+
+  <section class="card">
+    <div class="step">データ</div>
+    <h2>バックアップ</h2>
+    <p class="note" style="margin-top:0">データはこの端末の中だけに保存されます。ホーム画面のアイコンを削除して追加し直すと消えるおそれがありますので、先に書き出しておくのが安全です。</p>
+    <div class="row">
+      <button id="exportBtn" class="ghost">書き出す</button>
+      <button id="importBtn" class="ghost">読み込む</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+    <div class="note" id="dataNote"></div>
+  </section>
+</main>
+<script>
+const KEY='kimeta-v1';
+let items=[];
+let idx=0;
+const $=id=>document.getElementById(id);
+function load(){
+  try{const raw=localStorage.getItem(KEY);items=raw?JSON.parse(raw):[];if(!Array.isArray(items))items=[];}catch(e){items=[];}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){}}
+function undone(){return items.filter(x=>!x.done);}
+function fmtDate(ts){const d=new Date(ts);return (d.getMonth()+1)+'月'+d.getDate()+'日';}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function render(){
+  const left=undone();
+  $('leftCount').textContent=left.length;
+  if(idx>=left.length)idx=Math.max(0,left.length-1);
+  const big=$('bigText');
+  if(left.length===0){
+    big.textContent=items.length===0?'まだ、決めたことはありません。':'全部、終わりです。';
+    big.classList.add('empty');
+    $('bigProg').textContent='—';
+    $('bigDone').disabled=true;
+    $('prevBtn').disabled=true;$('nextBtn').disabled=true;
+  }else{
+    big.textContent=left[idx].text;
+    big.classList.remove('empty');
+    $('bigProg').textContent=(idx+1)+' / '+left.length;
+    $('bigDone').disabled=false;
+    $('prevBtn').disabled=left.length<2;$('nextBtn').disabled=left.length<2;
+  }
+  const list=$('list');
+  if(left.length===0){
+    list.innerHTML='<div class="note">残っているものは、ありません。</div>';
+  }else{
+    list.innerHTML=left.map(x=>'<div class="item"><div class="txt">'+esc(x.text)+'<div class="meta">'+fmtDate(x.createdAt)+' に決めた</div></div><button data-done="'+x.id+'" class="red">やった</button><button data-del="'+x.id+'" class="ghost">消す</button></div>').join('');
+  }
+  const done=items.filter(x=>x.done);
+  $('doneWrap').classList.toggle('hidden',done.length===0);
+  $('doneList').innerHTML=done.map(x=>'<div class="item done"><div class="txt">'+esc(x.text)+'<div class="meta">終わりました</div></div><button data-back="'+x.id+'" class="ghost">戻す</button><button data-del="'+x.id+'" class="ghost">消す</button></div>').join('');
+  $('dataNote').textContent='保存件数：'+items.length+'件（残り'+left.length+'件・終わったもの'+done.length+'件）';
+}
+function addItem(){
+  const v=$('input').value.trim();
+  if(!v)return;
+  items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:v,done:false,createdAt:Date.now()});
+  $('input').value='';
+  save();render();
+  $('input').focus();
+}
+$('addBtn').addEventListener('click',addItem);
+$('input').addEventListener('keydown',e=>{if(e.key==='Enter')addItem();});
+$('prevBtn').addEventListener('click',()=>{const l=undone().length;if(l<2)return;idx=(idx-1+l)%l;render();});
+$('nextBtn').addEventListener('click',()=>{const l=undone().length;if(l<2)return;idx=(idx+1)%l;render();});
+$('bigDone').addEventListener('click',()=>{
+  const left=undone();if(!left.length)return;
+  left[idx].done=true;left[idx].doneAt=Date.now();
+  save();render();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.dataset.done||b.dataset.back||b.dataset.del;if(!id)return;
+  const it=items.find(x=>x.id===id);if(!it)return;
+  if(b.dataset.done){it.done=true;it.doneAt=Date.now();}
+  else if(b.dataset.back){it.done=false;delete it.doneAt;}
+  else if(b.dataset.del){if(!confirm('「'+it.text+'」を消しますか？'))return;items=items.filter(x=>x.id!==id);}
+  save();render();
+});
+function wrapText(ctx,text,maxW){
+  const lines=[];let cur='';
+  for(const ch of text){
+    if(ctx.measureText(cur+ch).width>maxW&&cur){lines.push(cur);cur=ch;}
+    else cur+=ch;
+  }
+  if(cur)lines.push(cur);
+  return lines;
+}
+$('wpBtn').addEventListener('click',()=>{
+  const left=undone().slice(0,6);
+  const extra=undone().length-left.length;
+  const c=document.createElement('canvas');c.width=1170;c.height=2532;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#050505';ctx.fillRect(0,0,1170,2532);
+  const g=ctx.createRadialGradient(585,300,100,585,1266,1600);
+  g.addColorStop(0,'rgba(255,255,255,0.06)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,1170,2532);
+  ctx.fillStyle='#e10600';ctx.fillRect(90,300,140,14);
+  ctx.fillStyle='#fff';ctx.font='900 96px -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+  ctx.fillText('KIMETA',90,430);
+  const d=new Date();const wd=['日','月','火','水','木','金','土'][d.getDay()];
+  ctx.fillStyle='#a8a8a8';ctx.font='700 46px -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+  ctx.fillText((d.getMonth()+1)+'月'+d.getDate()+'日（'+wd+'）・今日の決めたこと',90,510);
+  let y=660;
+  if(left.length===0){
+    ctx.fillStyle='#fff';ctx.font='900 84px -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+    ctx.fillText('全部、終わりです。',90,760);
+    ctx.fillStyle='#a8a8a8';ctx.font='700 46px -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+    ctx.fillText('今日は、よくやりました。',90,850);
+  }else{
+    left.forEach((it,i)=>{
+      ctx.fillStyle='#e10600';ctx.font='900 78px -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+      ctx.fillText(String(i+1),90,y+78);
+      ctx.fillStyle='#fff';ctx.font='900 76px -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+      const lines=wrapText(ctx,it.text,1170-90-140-40).slice(0,2);
+      lines.forEach((ln,j)=>{ctx.fillText(ln,250,y+78+j*104);});
+      y+=lines.length*104+56;
+    });
+    if(extra>0){
+      ctx.fillStyle='#a8a8a8';ctx.font='700 48px -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+      ctx.fillText('あと '+extra+' 件',90,y+40);
+    }
+  }
+  ctx.fillStyle='#a8a8a8';ctx.font='700 44px -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+  ctx.fillText('開けば、思い出す。',90,2360);
+  const url=c.toDataURL('image/png');
+  const img=$('wpPreview');img.src=url;img.classList.remove('hidden');
+  const dl=$('wpDownload');dl.href=url;dl.style.display='block';
+  img.scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('exportBtn').addEventListener('click',()=>{
+  const d=new Date();const p=String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kimeta-backup-'+d.getFullYear()+'-'+p+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!Array.isArray(data))throw new Error('bad');
+      const clean=data.filter(x=>x&&typeof x.text==='string').map(x=>({id:String(x.id||Date.now()+Math.random()),text:x.text.slice(0,80),done:!!x.done,createdAt:Number(x.createdAt)||Date.now()}));
+      if(!confirm(clean.length+'件を読み込みますか？今の内容は上書きされます。'))return;
+      items=clean;idx=0;save();render();
+    }catch(err){alert('読み込めませんでした。KIMETAの書き出しファイルをお選びください。');}
+  };
+  r.readAsText(f);e.target.value='';
+});
+load();render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
