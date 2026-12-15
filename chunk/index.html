@@ -55,6 +55,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 .controls button{flex:1;padding:14px 6px;font-size:17px}
 .controls .prog{flex:0 0 auto;text-align:center;min-width:76px}
 .hidden{display:none!important}
+#samples button{flex:1 1 44%;font-size:16px;padding:14px 8px;line-height:1.35}
+#samples button small{display:block;color:var(--muted);font-weight:700;font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -68,6 +70,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
     <h2>英文を貼る</h2>
     <textarea id="src" placeholder="英文をここに貼る" autocomplete="off"></textarea>
     <div class="note">すでに「|」で区切られた英文を貼った場合は、その区切りのまま使います。</div>
+    <label>サンプル英文（タップですぐ開始）</label>
+    <div class="row" id="samples"></div>
     <label for="mode">チャンクの決め方</label>
     <select id="mode">
       <option value="words">語数を目安にする</option>
@@ -312,13 +316,37 @@ function schedule(){
   }, ms);
 }
 
-$("chunkBtn").addEventListener("click",()=>{
+function doChunk(){
   stopTimer();
   chunks = chunkText(els.src.value, els.mode.value, +els.target.value);
   idx=0;
-  if(!chunks.length){ alert("英文を貼ってください。"); return; }
+  if(!chunks.length){ alert("英文を貼ってください。"); return false; }
   showAll(); save();
   els.readCard.scrollIntoView({behavior:"smooth"});
+  return true;
+}
+$("chunkBtn").addEventListener("click",doChunk);
+
+const SAMPLES=[
+ {title:"エンバペ、アーセナル戦",text:"Kylian Mbappe needed only two minutes to silence the Emirates Stadium. After a pass from Yan Diomande, he cut inside and curled the ball into the top corner. Real Madrid scored again almost immediately, and although Arsenal pulled one goal back, Mbappe was not finished. In the nineteenth minute, he chased a long ball from Federico Valverde, beat his defender with a sharp change of direction, and finished calmly with his left foot. Arsenal kept fighting, but Jude Bellingham added a fourth goal before half-time. The match ended 4-2, giving Madrid six wins in a row and a place in the last sixteen. Mbappe now has 78 Champions League goals, more than Lionel Messi had scored before his twenty-eighth birthday."},
+ {title:"朝のランニング",text:"Running early in the morning changes the whole day. The streets are quiet, the air is cold, and nobody expects anything from you yet. At first your legs feel heavy, but after ten minutes your body remembers the rhythm. You stop thinking about every step and start noticing the sky. By the time you get home, the hardest part of the day is already finished."},
+ {title:"なぜ空は青いのか",text:"Sunlight looks white, but it is actually made of many colors mixed together. When it enters the atmosphere, it crashes into tiny molecules of air. Blue light has shorter waves, so it scatters in every direction much more strongly than red light. That scattered blue light reaches your eyes from all over the sky, which is why the sky looks blue during the day."},
+ {title:"速く読むコツ",text:"Fast readers do not move their eyes from word to word. Instead, they take in groups of words at a time and let the meaning arrive in order. This is hard at first because your brain wants to stop and translate. The trick is to keep moving forward even when a word is unclear. The next chunk often explains the one before it."}
+];
+SAMPLES.forEach(s=>{
+  const b=document.createElement("button");
+  b.className="ghost";
+  const words=s.text.split(/\s+/).length;
+  b.innerHTML=esc(s.title)+"<small>"+words+"語</small>";
+  b.addEventListener("click",()=>{
+    const cur=els.src.value.trim();
+    if(cur && cur!==s.text && !SAMPLES.some(x=>x.text===cur)){
+      if(!confirm("今の英文をサンプルに置き換えますか？")) return;
+    }
+    els.src.value=s.text;
+    doChunk();
+  });
+  $("samples").appendChild(b);
 });
 els.mode.addEventListener("change",()=>{
   els.targetWrap.style.display = els.mode.value==="sense" ? "none" : "block"; save();

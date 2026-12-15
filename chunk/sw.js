@@ -1,5 +1,5 @@
 // CHUNK Service Worker：アプリ本体をキャッシュして、オフラインでも開けるようにする
-const CACHE = "chunk-v1";
+const CACHE = "chunk-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
