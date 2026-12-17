@@ -1,0 +1,14 @@
+{
+  "name": "MAXIMA PRO — 今日の名言",
+  "short_name": "MAXIMA",
+  "description": "毎日1枚、偉人の名言ポスター。有料版の試作。",
+  "lang": "ja",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
