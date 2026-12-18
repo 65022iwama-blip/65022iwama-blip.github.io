@@ -48,6 +48,10 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 90px}
 .task .n{color:var(--muted);font-size:16px;min-width:28px}
 .task .t{flex:1;font-size:19px}
 .task.done .t{color:var(--muted);text-decoration:line-through}
+.task.failed .t{color:var(--muted)}
+.task.failed .pt{color:#fff}
+.fail-btn{flex:0 0 auto;min-height:48px;padding:8px 12px;font-size:15px;font-weight:800;border-radius:6px;border:1px solid #3A3A3A;background:transparent;color:var(--muted);cursor:pointer}
+.fail-btn.on{background:#fff;border-color:#fff;color:#000}
 .task .pt{font-size:16px;color:var(--red);font-weight:800}
 .deck-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .deck-nav{flex:0 0 64px;font-size:28px}
@@ -57,12 +61,17 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 90px}
 .deck-card{min-width:100%;padding:28px 20px 24px;text-align:center}
 .deck-card .n{color:var(--red);font-weight:800;letter-spacing:.2em;font-size:15px}
 .deck-card .t{font-size:26px;font-weight:800;line-height:1.4;margin:14px 0 20px;min-height:76px;display:flex;align-items:center;justify-content:center}
-.deck-check{width:100%;min-height:76px;font-size:22px;font-weight:900;border-radius:6px;border:2px solid var(--red);background:transparent;color:var(--text);cursor:pointer}
+.deck-actions{display:flex;gap:12px}
+.deck-check{flex:1;min-height:84px;font-size:22px;font-weight:900;border-radius:6px;border:2px solid var(--red);background:transparent;color:var(--text);cursor:pointer}
 .deck-check.done{background:var(--red);color:#fff}
+.deck-check.fail{border-color:#3A3A3A;color:var(--muted)}
+.deck-check.fail.on{background:#fff;border-color:#fff;color:#000}
 .deck-check small{display:block;font-size:15px;font-weight:700;margin-top:4px}
+.deck-state{min-height:28px;font-size:16px;font-weight:800;color:var(--muted);margin-bottom:12px}
 .dots{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .dots button{width:18px;height:18px;border-radius:50%;border:1px solid #3A3A3A;background:#1C1C1C;padding:0;cursor:pointer}
 .dots button.done{background:var(--red);border-color:var(--red)}
+.dots button.failed{background:#fff;border-color:#fff}
 .dots button.cur{outline:2px solid #fff;outline-offset:1px}
 h2{font-size:22px;margin:0 0 10px}
 h3{font-size:20px;margin:18px 0 8px}
@@ -162,7 +171,7 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
       <button class="btn" id="todayBtn">今日に戻る</button>
       <button class="btn" id="clearDayBtn">この日をリセット</button>
     </div>
-    <p class="note" id="deckNote">左右にスワイプすると次のタスクへ進みます。大きなボタンでチェックできます。チェックを入れると、次の未完了のタスクへ自動で進みます。</p>
+    <p class="note" id="deckNote">「完了」か「出来なかった」のどちらかを押すと、次の未判定のタスクへ自動で進みます。押し間違えたら、もう一度同じボタンを押すと未判定に戻ります。</p>
   </section>
 
   <section id="viewStats" class="card hidden">
@@ -199,7 +208,7 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:10px}
       <button class="btn" id="importBtn">バックアップを読み込む</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
     </div>
-    <p class="note">CSVは「日付,PUNCTUM,タスク1〜20(0/1)」の形です。表計算アプリで開けます。データはこの端末の中だけに保存されます。ホーム画面から削除すると消えますので、ときどきバックアップを取ってください。</p>
+    <p class="note">CSVは「日付,PUNCTUM,タスク1〜20」の形で、完了は1、出来なかったは-1、未判定は0です。表計算アプリで開けます。データはこの端末の中だけに保存されます。ホーム画面から削除すると消えますので、ときどきバックアップを取ってください。</p>
   </section>
 
   <section id="viewTasks" class="card hidden">
@@ -229,7 +238,9 @@ var lastDeckDate="";
 const QUOTES=[{"q": "ハングリーであれ、愚かであれ。", "en": "Stay hungry, stay foolish.", "a": "スティーブ・ジョブズ", "e": "Steve Jobs"}, {"q": "世界を変えられると思うほどクレイジーな人こそ、世界を変える。", "en": "The people who are crazy enough to think they can change the world, are the ones who do.", "a": "スティーブ・ジョブズ", "e": "Steve Jobs"}, {"q": "想像力は知識よりも大切だ。", "en": "Imagination is more important than knowledge.", "a": "アルベルト・アインシュタイン", "e": "Albert Einstein"}, {"q": "私は失敗していない。うまくいかない方法を1万通り見つけただけだ。", "en": "I have not failed. I've just found 10,000 ways that won't work.", "a": "トーマス・エジソン", "e": "Thomas Edison"}, {"q": "天才とは、1%のひらめきと99%の努力である。", "en": "Genius is one percent inspiration and ninety-nine percent perspiration.", "a": "トーマス・エジソン", "e": "Thomas Edison"}, {"q": "成功は終わりではなく、失敗は致命的ではない。大切なのは続ける勇気だ。", "en": "Success is not final, failure is not fatal: it is the courage to continue that counts.", "a": "ウィンストン・チャーチル", "e": "Winston Churchill"}, {"q": "何者であれ、良い者であれ。", "en": "Whatever you are, be a good one.", "a": "エイブラハム・リンカーン", "e": "Abraham Lincoln"}, {"q": "あなたが見たいと思う変化に、あなた自身がなりなさい。", "en": "Be the change that you wish to see in the world.", "a": "マハトマ・ガンジー", "e": "Mahatma Gandhi"}, {"q": "何事も、成し遂げるまでは不可能に思える。", "en": "It always seems impossible until it's done.", "a": "ネルソン・マンデラ", "e": "Nelson Mandela"}, {"q": "私たち皆が大きなことをできるわけではない。しかし、小さなことを大きな愛をもってできる。", "en": "Not all of us can do great things. But we can do small things with great love.", "a": "マザー・テレサ", "e": "Mother Teresa"}, {"q": "人生は大胆な冒険か、さもなくば何もない。", "en": "Life is either a daring adventure or nothing at all.", "a": "ヘレン・ケラー", "e": "Helen Keller"}, {"q": "一人では少ししかできないが、共にすれば多くができる。", "en": "Alone we can do so little; together we can do so much.", "a": "ヘレン・ケラー", "e": "Helen Keller"}, {"q": "夢はすべて叶う。追いかける勇気があれば。", "en": "All our dreams can come true, if we have the courage to pursue them.", "a": "ウォルト・ディズニー", "e": "Walt Disney"}, {"q": "始める方法は、話すのをやめて行動することだ。", "en": "The way to get started is to quit talking and begin doing.", "a": "ウォルト・ディズニー", "e": "Walt Disney"}, {"q": "できると思うか、できないと思うか。どちらも正しい。", "en": "Whether you think you can or you think you can't – you're right.", "a": "ヘンリー・フォード", "e": "Henry Ford"}, {"q": "失敗は、もっと賢くやり直す機会にすぎない。", "en": "Failure is simply the opportunity to begin again, this time more intelligently.", "a": "ヘンリー・フォード", "e": "Henry Ford"}, {"q": "失敗は選択肢だ。失敗していなければ、十分に革新していない。", "en": "Failure is an option here. If things are not failing, you are not innovating enough.", "a": "イーロン・マスク", "e": "Elon Musk"}, {"q": "重要なことなら、勝算がなくてもやるべきだ。", "en": "When something is important enough, you do it even if the odds are not in your favor.", "a": "イーロン・マスク", "e": "Elon Musk"}, {"q": "実験の数を2倍にすれば、発明も2倍になる。", "en": "If you double the number of experiments you double your inventiveness.", "a": "ジェフ・ベゾス", "e": "Jeff Bezos"}, {"q": "速く動いて、壊せ。", "en": "Move fast and break things.", "a": "マーク・ザッカーバーグ", "e": "Mark Zuckerberg"}, {"q": "憧れるのをやめましょう。", "en": "Let's stop admiring them.", "a": "大谷翔平", "e": "Shohei Ohtani"}, {"q": "君の愛が僕を強くし、君の憎しみが僕を止められなくする。", "en": "Your love makes me strong, your hate makes me unstoppable.", "a": "クリスティアーノ・ロナウド", "e": "Cristiano Ronaldo"}, {"q": "一夜にして成功するのに、17年と114日かかった。", "en": "It took me 17 years and 114 days to become an overnight success.", "a": "リオネル・メッシ", "e": "Lionel Messi"}, {"q": "人生で恐れるものは何もない。理解すべきものがあるだけだ。", "en": "Nothing in life is to be feared, it is only to be understood.", "a": "マリー・キュリー", "e": "Marie Curie"}, {"q": "生き残るのは最も強い者でも賢い者でもなく、変化に最も適応できる者だ。", "en": "It is not the strongest of the species that survives, nor the most intelligent, but the one most responsive to change.", "a": "チャールズ・ダーウィン", "e": "Charles Darwin"}, {"q": "失敗を恐れてはいけない。成功する唯一の方法だ。", "en": "You can't be afraid to fail. It's the only way you succeed.", "a": "レブロン・ジェームズ", "e": "LeBron James"}, {"q": "変化は、誰か他の人を待っていては来ない。", "en": "Change will not come if we wait for some other person or some other time.", "a": "バラク・オバマ", "e": "Barack Obama"}, {"q": "なぜ生きるかを知る者は、ほとんどいかなる「いかに」にも耐えられる。", "en": "He who has a why to live can bear almost any how.", "a": "フリードリヒ・ニーチェ", "e": "Friedrich Nietzsche"}, {"q": "私たちを殺さないものは、私たちを強くする。", "en": "That which does not kill us makes us stronger.", "a": "フリードリヒ・ニーチェ", "e": "Friedrich Nietzsche"}, {"q": "世界を変えているなら、大事なことに取り組んでいる。", "en": "If you're changing the world, you're working on important things.", "a": "ラリー・ペイジ", "e": "Larry Page"}, {"q": "今日は辛く、明日はもっと辛い。でも明後日には太陽が昇る。", "en": "Today is hard, tomorrow will be worse, but the day after tomorrow will be sunshine.", "a": "ジャック・マー", "e": "Jack Ma"}, {"q": "登りたい山を決める。これで人生の半分が決まる。", "en": "Decide the mountain you want to climb. That decides half of your life.", "a": "孫正義", "e": "Masayoshi Son"}, {"q": "失敗を勲章として身につけろ。", "en": "Wear your failure as a badge of honor.", "a": "サンダー・ピチャイ", "e": "Sundar Pichai"}, {"q": "この業界は伝統を尊ばない。革新だけを尊ぶ。", "en": "Our industry does not respect tradition. It only respects innovation.", "a": "サティア・ナデラ", "e": "Satya Nadella"}, {"q": "恐れ知らずとは、怖くても飛び込むことだ。", "en": "I think fearless is having fears but jumping anyway.", "a": "テイラー・スウィフト", "e": "Taylor Swift"}, {"q": "力は与えられるものじゃない。奪い取るものだ。", "en": "Power is not given to you. You have to take it.", "a": "ビヨンセ", "e": "Beyoncé"}, {"q": "先に進む秘訣は、始めることだ。", "en": "The secret of getting ahead is getting started.", "a": "マーク・トウェイン", "e": "Mark Twain"}, {"q": "20年後、やったことより、やらなかったことに後悔する。", "en": "Twenty years from now you will be more disappointed by the things that you didn't do than by the ones you did do.", "a": "マーク・トウェイン", "e": "Mark Twain"}, {"q": "自分らしくあれ。他の誰かはすでにいる。", "en": "Be yourself; everyone else is already taken.", "a": "オスカー・ワイルド", "e": "Oscar Wilde"}, {"q": "最も勇気ある行為は、自分で考えること。声に出して。", "en": "The most courageous act is still to think for yourself. Aloud.", "a": "ココ・シャネル", "e": "Coco Chanel"}, {"q": "不可能はない。その言葉自体が「私は可能」と言っている。", "en": "Nothing is impossible, the word itself says 'I'm possible'!", "a": "オードリー・ヘプバーン", "e": "Audrey Hepburn"}, {"q": "トレーニングの毎分が嫌だった。でも「やめるな。今苦しめば、残りの人生を王者として生きられる」と言い聞かせた。", "en": "I hated every minute of training, but I said, 'Don't quit. Suffer now and live the rest of your life as a champion.'", "a": "モハメド・アリ", "e": "Muhammad Ali"}, {"q": "私は9000本以上のシュートを外し、300試合近く負け、決勝シュートを26回外した。何度も失敗した。だからこそ成功した。", "en": "I've missed more than 9000 shots in my career. I've lost almost 300 games. 26 times, I've been trusted to take the game winning shot and missed. I've failed over and over and over again in my life. And that is why I succeed.", "a": "マイケル・ジョーダン", "e": "Michael Jordan"}, {"q": "失敗は受け入れられる。誰でも失敗する。でも、挑戦しないことは受け入れられない。", "en": "I can accept failure, everyone fails at something. But I can't accept not trying.", "a": "マイケル・ジョーダン", "e": "Michael Jordan"}, {"q": "1万種類の蹴りを1回ずつ練習した男は恐れない。1つの蹴りを1万回練習した男を恐れる。", "en": "I fear not the man who has practiced 10,000 kicks once, but I fear the man who has practiced one kick 10,000 times.", "a": "ブルース・リー", "e": "Bruce Lee"}, {"q": "水になれ、友よ。", "en": "Be water, my friend.", "a": "ブルース・リー", "e": "Bruce Lee"}, {"q": "最も不満な顧客こそ、最大の学びの源だ。", "en": "Your most unhappy customers are your greatest source of learning.", "a": "ビル・ゲイツ", "e": "Bill Gates"}, {"q": "最高の投資は、自分への投資だ。", "en": "The best investment you can make is in yourself.", "a": "ウォーレン・バフェット", "e": "Warren Buffett"}, {"q": "最大の冒険は、夢の人生を生きることだ。", "en": "The biggest adventure you can take is to live the life of your dreams.", "a": "オプラ・ウィンフリー", "e": "Oprah Winfrey"}, {"q": "何かで失敗せずに生きることはできない。失敗を避けて生きるなら、生きていないのと同じだ。", "en": "It is impossible to live without failing at something, unless you live so cautiously that you might as well not have lived at all.", "a": "J.K.ローリング", "e": "J. K. Rowling"}, {"q": "人生がいかに困難に見えても、必ずできること、成功できることがある。", "en": "However difficult life may seem, there is always something you can do and succeed at.", "a": "スティーヴン・ホーキング", "e": "Stephen Hawking"}, {"q": "一人の子ども、一人の教師、一冊の本、一本のペンが世界を変えられる。", "en": "One child, one teacher, one book, one pen can change the world.", "a": "マララ・ユスフザイ", "e": "Malala Yousafzai"}, {"q": "世界を良くし始めるのに、誰も一瞬たりとも待つ必要がないなんて、なんと素晴らしいことだろう。", "en": "How wonderful it is that nobody need wait a single moment before starting to improve the world.", "a": "アンネ・フランク", "e": "Anne Frank"}, {"q": "最も暗い夜も終わり、太陽は昇る。", "en": "Even the darkest night will end and the sun will rise.", "a": "ヴィクトル・ユゴー", "e": "Victor Hugo"}, {"q": "計画のない目標は、ただの願いだ。", "en": "A goal without a plan is just a wish.", "a": "アントワーヌ・ド・サン＝テグジュペリ", "e": "Antoine de Saint-Exupéry"}, {"q": "完璧とは、付け加えるものがなくなったときではなく、取り除くものがなくなったときに達成される。", "en": "Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.", "a": "アントワーヌ・ド・サン＝テグジュペリ", "e": "Antoine de Saint-Exupéry"}, {"q": "すべての子どもは芸術家だ。問題は、大人になっても芸術家でいられるかどうかだ。", "en": "Every child is an artist. The problem is how to remain an artist once we grow up.", "a": "パブロ・ピカソ", "e": "Pablo Picasso"}, {"q": "行動は、すべての成功の基礎となる鍵だ。", "en": "Action is the foundational key to all success.", "a": "パブロ・ピカソ", "e": "Pablo Picasso"}, {"q": "気に入らないことがあれば変えなさい。変えられないなら、自分の態度を変えなさい。", "en": "If you don't like something, change it. If you can't change it, change your attitude.", "a": "マヤ・アンジェロウ", "e": "Maya Angelou"}, {"q": "私たちの人生の目的は、幸せになることだ。", "en": "The purpose of our lives is to be happy.", "a": "ダライ・ラマ", "e": "14th Dalai Lama"}, {"q": "成功は偶然じゃない。成功は選択だ。", "en": "Success is not an accident, success is actually a choice.", "a": "ステフィン・カリー", "e": "Stephen Curry"}, {"q": "9秒走るために4年鍛えた。2か月で結果が出ないと諦める人もいる。", "en": "I trained four years to run nine seconds, and people give up when they don't see results in two months.", "a": "ウサイン・ボルト", "e": "Usain Bolt"}, {"q": "一番大事なのは、人を鼓舞すること。", "en": "The most important thing is to try and inspire people so that they can be great in whatever they want to do.", "a": "コービー・ブライアント", "e": "Kobe Bryant"}, {"q": "チャンピオンは勝ちの数じゃ決まらない。倒れたとき、どう立ち上がるかで決まる。", "en": "I really think a champion is defined not by their wins but by how they can recover when they fall.", "a": "セリーナ・ウィリアムズ", "e": "Serena Williams"}, {"q": "小さいことを積み重ねることが、とんでもないところへ行くただひとつの道", "en": "Steadily accumulating small things is the only way to get somewhere extraordinary.", "a": "イチロー", "e": "Ichiro Suzuki"}, {"q": "初日か、いつかやる日か。", "en": "Day one, or one day.", "a": "", "e": ""}];
 function quoteFor(d){ var start=new Date(d.getFullYear(),0,0); var idx=(Math.floor((d-start)/86400000)-1)%QUOTES.length; if(idx<0) idx+=QUOTES.length; return QUOTES[idx]; }
 function renderQuote(){ var q=quoteFor(new Date(current+"T12:00:00")); document.getElementById("quoteJp").textContent="\u201C"+q.q+"\u201D"; document.getElementById("quoteEn").textContent=q.en; document.getElementById("quoteBy").textContent=q.a?("— "+q.a+" / "+q.e):""; }
-function scoreOf(date){ var a=state.days[date]||[]; var n=0; for(var i=0;i<20;i++) if(a[i]) n++; return n; }
+function statusOf(a,i){ if(!a) return null; if(a[i]===true) return "done"; if(a[i]==="fail") return "fail"; return null; }
+function scoreOf(date){ var a=state.days[date]||[]; var n=0; for(var i=0;i<20;i++) if(statusOf(a,i)==="done") n++; return n; }
+function failOf(date){ var a=state.days[date]||[]; var n=0; for(var i=0;i<20;i++) if(statusOf(a,i)==="fail") n++; return n; }
 function fmt(date){ var p=date.split("-"); return Number(p[1])+"月"+Number(p[2])+"日"; }
 function weekday(date){ return ["日","月","火","水","木","金","土"][new Date(date+"T12:00:00").getDay()]; }
 function msgFor(n){ if(n===20) return "満点です。完璧な1日です"; if(n>=15) return "とても良い1日です"; if(n>=10) return "半分を超えました"; if(n>=5) return "ここから積み上げましょう"; if(n>=1) return "1 PUNCTUMから始まりました"; return "今日はまだこれからです"; }
@@ -242,12 +253,13 @@ function weeklyAvg(){ var vals=[]; weekDates().forEach(function(d){ if(state.day
 function renderAdvice(){
   var n=scoreOf(current); var isToday=current===todayStr();
   var tgt=state.target||{daily:15, weeklyAvg:15};
-  var arr=state.days[current]||[]; var rem=[]; state.tasks.forEach(function(task,i){ if(!arr[i]) rem.push(task); });
+  var arr=state.days[current]||[]; var rem=[]; state.tasks.forEach(function(task,i){ if(!statusOf(arr,i)) rem.push(task); });
   var hour=new Date().getHours();
-  var sleepTask=null; state.tasks.forEach(function(task,i){ if(task.indexOf("寝")>=0 && !arr[i]) sleepTask=task; });
+  var sleepTask=null; state.tasks.forEach(function(task,i){ if(task.indexOf("寝")>=0 && !statusOf(arr,i)) sleepTask=task; });
   var wk=weeklyAvg();
   var main="", sub="";
   if(n>=20){ main="満点です。今日は完璧に規律を守りました。"; sub="20 PUNCTUM、すべて取りました。"; }
+  else if(rem.length===0){ main="20個すべて判定済みです。"; sub="完了"+n+"個、出来なかった"+failOf(current)+"個。未判定はありません。"; }
   else if(isToday && sleepTask && hour>=22){ main="今日は早く寝よう！"; sub="「"+sleepTask+"」が残っています。"; }
   else if(isToday && sleepTask && hour>=21){ main="そろそろ寝る時間です。"; sub="「"+sleepTask+"」が残っています。"; }
   else if(n>=tgt.daily){ main="目標達成です。この調子で明日もいきましょう。"; sub=n+" PUNCTUMで、1日の目標"+tgt.daily+" PUNCTUMを超えました。"; }
@@ -279,18 +291,18 @@ function render(){
   var n=scoreOf(current);
   document.getElementById("scoreBig").textContent=n;
   document.getElementById("scoreMsg").textContent=msgFor(n);
-  document.getElementById("scoreSub").textContent=n+" / 20 PUNCTUM ・ 残り"+(20-n)+"個";
+  var nf=failOf(current); document.getElementById("scoreSub").textContent=n+" / 20 PUNCTUM ・ 完了"+n+"個 ・ 出来なかった"+nf+"個 ・ 未判定"+(20-n-nf)+"個";
   var tgt0=state.target||{daily:15, weeklyAvg:15};
   document.getElementById("targetLine").textContent="目標：1日"+tgt0.daily+" PUNCTUM・週平均"+tgt0.weeklyAvg+" PUNCTUM";
   document.getElementById("ring").style.setProperty("--p",(n/20*100)+"%");
   document.getElementById("barFill").style.width=(n/20*100)+"%";
   var arr=state.days[current]||[];
-  if(current!==lastDeckDate){ lastDeckDate=current; cardIndex=0; for(var f=0;f<20;f++){ if(!arr[f]){ cardIndex=f; break; } } }
+  if(current!==lastDeckDate){ lastDeckDate=current; cardIndex=0; for(var f=0;f<20;f++){ if(!statusOf(arr,f)){ cardIndex=f; break; } } }
   if(cardIndex>19) cardIndex=19; if(cardIndex<0) cardIndex=0;
   document.getElementById("deckWrap").classList.toggle("hidden",!deckMode);
   document.getElementById("taskList").classList.toggle("hidden",deckMode);
   document.getElementById("deckModeBtn").textContent=deckMode?"一覧で見る":"カードで見る";
-  document.getElementById("deckNote").textContent=deckMode?"左右にスワイプすると次のタスクへ進みます。大きなボタンでチェックできます。チェックを入れると、次の未完了のタスクへ自動で進みます。":"タップでチェックのオン・オフができます。昨日の分も、日付を変えればあとから付けられます。";
+  document.getElementById("deckNote").textContent=deckMode?"「完了」か「出来なかった」のどちらかを押すと、次の未判定のタスクへ自動で進みます。押し間違えたら、もう一度同じボタンを押すと未判定に戻ります。左右スワイプでも移動できます。":"チェックが「完了」、右の「出来なかった」ボタンが未達成です。もう一度押すと未判定に戻ります。昨日の分も、日付を変えればあとから付けられます。";
   if(deckMode){ renderDeck(arr); } else { renderList(arr); }
   renderStats(); renderEditor();
   document.getElementById("viewToday").classList.toggle("hidden",view!=="today");
@@ -306,10 +318,20 @@ function renderDeck(arr){
     var card=document.createElement("div"); card.className="deck-card";
     var num=document.createElement("div"); num.className="n"; num.textContent="TASK "+(i+1)+" / 20"; card.appendChild(num);
     var name=document.createElement("div"); name.className="t"; name.textContent=t; card.appendChild(name);
-    var btn=document.createElement("button"); btn.className="deck-check"+(arr[i]?" done":"");
-    btn.innerHTML=arr[i]?"完了済み<small>タップで取り消し</small>":"完了にする<small>タップで1 PUNCTUM</small>";
-    btn.addEventListener("click",function(){ toggle(i); });
-    card.appendChild(btn);
+    var st=statusOf(arr,i);
+    var stateLine=document.createElement("div"); stateLine.className="deck-state";
+    stateLine.textContent=st==="done"?"✓ 完了済み":st==="fail"?"✕ 出来なかった":"未判定";
+    card.appendChild(stateLine);
+    var actions=document.createElement("div"); actions.className="deck-actions";
+    var btn=document.createElement("button"); btn.className="deck-check"+(st==="done"?" done":"");
+    btn.innerHTML=st==="done"?"✓ 完了<small>タップで未判定に戻す</small>":"完了<small>1 PUNCTUM</small>";
+    btn.addEventListener("click",function(){ setStatus(i,"done"); });
+    actions.appendChild(btn);
+    var fbtn=document.createElement("button"); fbtn.className="deck-check fail"+(st==="fail"?" on":"");
+    fbtn.innerHTML=st==="fail"?"✕ 出来なかった<small>タップで未判定に戻す</small>":"出来なかった<small>0 PUNCTUM</small>";
+    fbtn.addEventListener("click",function(){ setStatus(i,"fail"); });
+    actions.appendChild(fbtn);
+    card.appendChild(actions);
     track.appendChild(card);
   });
   track.style.transform="translateX("+(-cardIndex*100)+"%)";
@@ -317,7 +339,7 @@ function renderDeck(arr){
   var dots=document.getElementById("deckDots"); dots.innerHTML="";
   state.tasks.forEach(function(t,i){
     var d=document.createElement("button"); d.setAttribute("aria-label","タスク"+(i+1));
-    if(arr[i]) d.className="done"; if(i===cardIndex) d.classList.add("cur");
+    var dst=statusOf(arr,i); if(dst==="done") d.className="done"; else if(dst==="fail") d.className="failed"; if(i===cardIndex) d.classList.add("cur");
     d.addEventListener("click",function(){ cardIndex=i; render(); });
     dots.appendChild(d);
   });
@@ -325,27 +347,34 @@ function renderDeck(arr){
 function renderList(arr){
   var list=document.getElementById("taskList"); list.innerHTML="";
   state.tasks.forEach(function(t,i){
-    var row=document.createElement("div"); row.className="task"+(arr[i]?" done":"");
-    row.innerHTML='<span class="n">'+(i+1)+'</span><span class="t"></span><span class="pt">'+(arr[i]?"1 PUNCTUM":"0 PUNCTUM")+'</span>';
+    var st=statusOf(arr,i);
+    var row=document.createElement("div"); row.className="task"+(st==="done"?" done":st==="fail"?" failed":"");
+    row.innerHTML='<span class="n">'+(i+1)+'</span><span class="t"></span><span class="pt">'+(st==="done"?"1 PUNCTUM":st==="fail"?"✕":"—")+'</span>';
     row.querySelector(".t").textContent=t;
-    var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!arr[i]; cb.setAttribute("aria-label",t);
-    cb.addEventListener("click",function(e){ e.stopPropagation(); toggle(i); });
+    var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=st==="done"; cb.setAttribute("aria-label",t+"を完了にする");
+    cb.addEventListener("click",function(e){ e.stopPropagation(); setStatus(i,"done"); });
     row.insertBefore(cb,row.firstChild);
-    row.addEventListener("click",function(){ toggle(i); });
+    var fb=document.createElement("button"); fb.className="fail-btn"+(st==="fail"?" on":""); fb.textContent="出来なかった";
+    fb.setAttribute("aria-label",t+"を出来なかったにする");
+    fb.addEventListener("click",function(e){ e.stopPropagation(); setStatus(i,"fail"); });
+    row.appendChild(fb);
     list.appendChild(row);
   });
 }
-function toggle(i){
+function setStatus(i,want){
   var a=state.days[current]; if(!a){ a=[]; for(var k=0;k<20;k++) a.push(false); state.days[current]=a; }
-  a[i]=!a[i]; save();
+  var cur=statusOf(a,i);
+  a[i]=(cur===want)?false:(want==="done"?true:"fail");
+  save();
   if(deckMode && a[i]){
     var nxt=-1;
-    for(var j=i+1;j<20;j++){ if(!a[j]){ nxt=j; break; } }
-    if(nxt<0){ for(var k2=0;k2<i;k2++){ if(!a[k2]){ nxt=k2; break; } } }
+    for(var j=i+1;j<20;j++){ if(!statusOf(a,j)){ nxt=j; break; } }
+    if(nxt<0){ for(var k2=0;k2<i;k2++){ if(!statusOf(a,k2)){ nxt=k2; break; } } }
     if(nxt>=0) cardIndex=nxt;
   }
   render();
 }
+function toggle(i){ setStatus(i,"done"); }
 function avg(daysN){
   var vals=[]; var d=new Date();
   for(var i=0;i<daysN;i++){ var s=todayStr(d); if(state.days[s]) vals.push(scoreOf(s)); d.setDate(d.getDate()-1); }
@@ -420,7 +449,7 @@ document.getElementById("saveTargetBtn").addEventListener("click",function(){
 });
 document.getElementById("csvBtn").addEventListener("click",function(){
   var rows=[["date","score"].concat(state.tasks).join(",")];
-  Object.keys(state.days).sort().forEach(function(d){ var a=state.days[d]; var r=[d,scoreOf(d)]; for(var i=0;i<20;i++) r.push(a[i]?1:0); rows.push(r.join(",")); });
+  Object.keys(state.days).sort().forEach(function(d){ var a=state.days[d]; var r=[d,scoreOf(d)]; for(var i=0;i<20;i++){ var cst=statusOf(a,i); r.push(cst==="done"?1:cst==="fail"?-1:0); } rows.push(r.join(",")); });
   download("trozo-"+todayStr()+".csv","\uFEFF"+rows.join("\n"),"text/csv;charset=utf-8");
 });
 document.getElementById("jsonBtn").addEventListener("click",function(){ download("trozo-backup-"+todayStr()+".json",JSON.stringify(state,null,2),"application/json"); });

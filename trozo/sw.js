@@ -1,5 +1,5 @@
 // TROZO Service Worker：アプリ本体をキャッシュして、オフラインでも開けるようにする
-const CACHE = "trozo-v1";
+const CACHE = "trozo-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
