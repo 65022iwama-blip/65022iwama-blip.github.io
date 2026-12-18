@@ -49,6 +49,16 @@ button.on{background:var(--brass)!important;color:#fff!important}
 .item.active .n{color:var(--brass);border-left-color:var(--brass)}
 .item.done{opacity:.5}
 .item.done::after{content:"済";position:absolute;right:64px;top:12px;color:var(--brass);border:2px solid var(--brass);padding:1px 6px;font-weight:800;transform:rotate(-6deg)}
+
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:12px}
+#modes button{background:var(--sheet);border:1.5px solid var(--navy);color:var(--navy);padding:14px;font-size:17px;font-weight:800}
+#modes button.on{background:var(--navy);color:#fff}
+#practice{display:none;background:var(--sheet);border:2px solid var(--navy);padding:22px 18px}
+#practice .pno{font-family:Georgia,serif;font-size:64px;color:var(--brass);line-height:1}
+#practice .pscene{font-size:24px;line-height:1.6;font-weight:700;margin:14px 0}
+#practice .ptime{font-size:17px;color:var(--mut)}
+#pbar{height:10px;background:#d8cfb8;margin:16px 0}
+#pbar i{display:block;height:100%;width:0;background:var(--brass)}
 </style></head><body>
 <header>
 <div class="top"><span>TWELVE ANGRY MEN</span><span>舞台版・全編</span></div>
@@ -56,9 +66,14 @@ button.on{background:var(--brass)!important;color:#fff!important}
 <div class="sub">前の人のセリフから、次の人のセリフまで。全43場面を順に再生します。</div>
 <div id="ticks"></div><div id="prog"></div></header>
 <div id="wrap"><div class="inner">
-<div class="exhibit"><span>証拠映像</span><span>EXHIBIT A</span></div>
+<div id="modes"><button id="mVideo" class="on">映像（通信あり）</button><button id="mPractice">練習（オフライン）</button></div>
+<div id="practice"><div class="pno" id="pno">1</div><div class="pscene" id="pscene"></div>
+<div class="ptime" id="ptime"></div><div id="pbar"><i></i></div>
+<div class="controls"><button id="pprev">‹ 前</button><button id="pstart" class="main">▶ 練習開始</button><button id="pnext">次 ›</button></div>
+<div class="controls2"><button id="pshuffle">シャッフル</button><button id="phide">場面を隠す</button><button id="preset">最初から</button></div></div>
+<div id="videobox"><div class="exhibit"><span>証拠映像</span><span>EXHIBIT A</span></div>
 <div id="player"></div>
-<div id="now">場面を選んでください</div><div id="meta"></div>
+</div><div id="now">場面を選んでください</div><div id="meta"></div>
 <div id="track"><div id="fill"></div><div id="mark"></div></div>
 <div class="controls"><button id="prev">‹ 前の場面</button><button id="replay" class="main">▶ もう一度</button><button id="next">次の場面 ›</button></div>
 <div class="controls2"><button id="auto">連続再生</button><button id="loop">くり返し</button><button id="speed">速度 1.0×</button></div>
@@ -113,4 +128,36 @@ $("speed").onclick=e=>{speed=speed===1?1.25:speed===1.25?0.75:1;
  if(ready)player.setPlaybackRate(speed);};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+
+// offline practice
+let pi=0,ptimer=null,phidden=false,order=SEG.map((_,i)=>i);
+function showPractice(){
+ const g=SEG[order[pi]];
+ $("pno").textContent=g.id+" / "+SEG.length;
+ $("pscene").textContent=phidden?"（隠しています。思い出して言ってみてください）":g.scene;
+ $("ptime").textContent="目安 "+(g.end-g.start)+"秒　12番の声は "+(g.juror12_start-g.start)+"秒後から";
+ document.querySelector("#pbar i").style.width="0%";
+}
+function practiceRun(){
+ clearInterval(ptimer);showPractice();
+ const g=SEG[order[pi]],dur=(g.end-g.start)*1000,t0=Date.now();
+ $("pstart").textContent="■ 停止";
+ ptimer=setInterval(()=>{
+  const r=(Date.now()-t0)/dur;
+  document.querySelector("#pbar i").style.width=Math.min(100,r*100)+"%";
+  if(r>=1){clearInterval(ptimer);$("pstart").textContent="▶ 練習開始";
+   if(pi+1<order.length){pi++;practiceRun();}}
+ },100);
+}
+$("mPractice").onclick=()=>{$("practice").style.display="block";$("videobox").style.display="none";
+ $("mPractice").classList.add("on");$("mVideo").classList.remove("on");showPractice();};
+$("mVideo").onclick=()=>{$("practice").style.display="none";$("videobox").style.display="block";
+ $("mVideo").classList.add("on");$("mPractice").classList.remove("on");clearInterval(ptimer);};
+$("pstart").onclick=()=>{if(ptimer&&$("pstart").textContent.includes("停止")){clearInterval(ptimer);ptimer=null;$("pstart").textContent="▶ 練習開始";}else practiceRun();};
+$("pnext").onclick=()=>{if(pi+1<order.length)pi++;showPractice();};
+$("pprev").onclick=()=>{if(pi>0)pi--;showPractice();};
+$("preset").onclick=()=>{order=SEG.map((_,i)=>i);pi=0;showPractice();};
+$("pshuffle").onclick=()=>{order=SEG.map((_,i)=>i).sort(()=>Math.random()-.5);pi=0;showPractice();};
+$("phide").onclick=e=>{phidden=!phidden;e.target.textContent=phidden?"場面を見る":"場面を隠す";showPractice();};
+showPractice();
 </script></body></html>
