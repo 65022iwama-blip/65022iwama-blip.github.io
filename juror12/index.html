@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d3a52"><link rel="icon" href="icon.svg"><title>陪審員12番 — 十二人の怒れる男</title>
+<style>
+:root{--paper:#efe9da;--sheet:#fbf7ec;--ink:#1f2a33;--navy:#1d3a52;--brass:#9a742f;--mut:#6f6a5c;--line:#c9bfa6}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;color:var(--ink);font-family:-apple-system,"Hiragino Sans",sans-serif;
+background:repeating-linear-gradient(0deg,var(--paper) 0 31px,#e9e1cf 31px 32px)}
+header{max-width:780px;margin:auto;padding:22px 18px 0}
+.top{display:flex;justify-content:space-between;border-top:6px solid var(--navy);border-bottom:1px solid var(--navy);padding:8px 0;font-size:12px;letter-spacing:.28em;font-weight:700;color:var(--navy)}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;padding:14px 0 6px}
+h1{font-family:"Hiragino Mincho ProN",Georgia,serif;font-size:34px;line-height:1.25;margin:0;font-weight:600}
+.big12{font-family:Georgia,serif;font-size:104px;line-height:.85;color:var(--navy)}
+.big12 small{display:block;font-size:13px;letter-spacing:.4em;color:var(--brass);text-align:right;font-family:-apple-system,sans-serif;font-weight:800}
+.sub{color:var(--mut);font-size:15px;border-bottom:3px double var(--navy);padding-bottom:12px}
+#ticks{display:flex;gap:2px;margin:12px 0 4px}
+#ticks i{flex:1;height:14px;background:#d8cfb8}
+#ticks i.on{background:var(--navy)}
+#prog{font-size:13px;color:var(--mut);letter-spacing:.08em}
+#wrap{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--navy);padding:12px 0}
+.inner{max-width:780px;margin:auto;padding:0 14px}
+.exhibit{background:var(--navy);color:#fbf7ec;font-size:12px;letter-spacing:.3em;font-weight:700;padding:7px 10px;display:flex;justify-content:space-between}
+#player{width:100%;aspect-ratio:16/9;background:#1f2a33;border:2px solid var(--navy);border-top:0;display:block}
+#pick{display:block;text-align:center;background:var(--sheet);border:1.5px solid var(--navy);color:var(--navy);padding:15px;font-size:17px;font-weight:800;margin-top:10px;cursor:pointer}
+#filestate{color:var(--mut);font-size:13px;padding:8px 2px 0}
+#now{padding:12px 2px 2px;font-size:20px;line-height:1.55;font-weight:700}
+#now .no{font-family:Georgia,serif;color:var(--brass);font-size:26px}
+#meta{color:var(--mut);font-size:13px;padding:0 2px 10px;font-variant-numeric:tabular-nums}
+#track{position:relative;height:10px;background:#d8cfb8;margin:0 2px 12px}
+#fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brass)}
+#mark{position:absolute;top:-4px;width:4px;height:18px;background:var(--navy)}
+.controls,.controls2{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:0}
+.controls2{grid-template-columns:1fr 1fr 1fr;margin-top:-1px}
+button{font:inherit;cursor:pointer}
+.controls button,.controls2 button{background:var(--sheet);border:1.5px solid var(--navy);margin-left:-1.5px;color:var(--navy);padding:15px 6px;font-size:16px;font-weight:800}
+.controls button:first-child,.controls2 button:first-child{margin-left:0}
+.controls button.main{background:var(--navy);color:#fff}
+button.on{background:var(--brass)!important;color:#fff!important}
+#list{max-width:780px;margin:auto;padding:8px 14px 52px}
+.listhead{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.3em;color:var(--navy);font-weight:800;padding:14px 2px 8px}
+.item{position:relative;display:grid;grid-template-columns:58px 1fr auto;gap:12px;width:100%;text-align:left;align-items:start;background:transparent;border:0;border-top:1px solid var(--line);padding:15px 8px 15px 14px;color:var(--ink)}
+.item:nth-child(even){background:rgba(251,247,236,.65)}
+.item .n{font-family:Georgia,serif;font-size:32px;line-height:1;color:var(--navy);border-left:4px solid var(--line);padding-left:8px}
+.item .s{font-size:17.5px;line-height:1.55;font-weight:600}
+.item .t{color:var(--mut);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
+.item .time{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--navy);border:1px solid var(--navy);padding:3px 6px;white-space:nowrap}
+.item.active{background:var(--sheet);box-shadow:inset 6px 0 0 var(--brass)}
+.item.active .n{color:var(--brass);border-left-color:var(--brass)}
+.item.done{opacity:.5}
+.item.done::after{content:"済";position:absolute;right:64px;top:12px;color:var(--brass);border:2px solid var(--brass);padding:1px 6px;font-weight:800;transform:rotate(-6deg)}
+</style></head><body>
+<header>
+<div class="top"><span>TWELVE ANGRY MEN</span><span>舞台版・全編</span></div>
+<div class="hero"><h1>十二人の怒れる男<br>陪審員12番の場面だけ</h1><div class="big12">12<small>JUROR</small></div></div>
+<div class="sub">前の人のセリフから、次の人のセリフまで。全43場面を順に再生します。</div>
+<div id="ticks"></div><div id="prog"></div></header>
+<div id="wrap"><div class="inner">
+<div class="exhibit"><span>証拠映像</span><span>EXHIBIT A</span></div>
+<div id="player"></div>
+<div id="now">場面を選んでください</div><div id="meta"></div>
+<div id="track"><div id="fill"></div><div id="mark"></div></div>
+<div class="controls"><button id="prev">‹ 前の場面</button><button id="replay" class="main">▶ もう一度</button><button id="next">次の場面 ›</button></div>
+<div class="controls2"><button id="auto">連続再生</button><button id="loop">くり返し</button><button id="speed">速度 1.0×</button></div>
+</div></div>
+<div id="list"><div class="listhead"><span>場面一覧</span><span>43 SCENES</span></div></div>
+<script>
+const VIDEO="ngbEpZ0tTjI",SEG=[{"id": 1, "start": 198, "end": 226, "juror12_start": 200, "scene": "窓際で8番に眺めと事件への関心について話しかける場面（要確認）"}, {"id": 2, "start": 224, "end": 232, "juror12_start": 226, "scene": "8番に長く住んでいても向かいの建物に入ったことがないと話す場面"}, {"id": 3, "start": 300, "end": 312, "juror12_start": 308, "scene": "着席の際に11番へ検察官の印象を尋ねる場面（要確認）"}, {"id": 4, "start": 311, "end": 350, "juror12_start": 316, "scene": "11番に検察官の論理的な進め方に感心したと話す場面（要確認）"}, {"id": 5, "start": 347, "end": 355, "juror12_start": 350, "scene": "11番に検察官には推進力もあったと付け加える場面（要確認）"}, {"id": 6, "start": 361, "end": 372, "juror12_start": 365, "scene": "10番のスラムに関する話に数字で分析すればと口を挟む場面（要確認）"}, {"id": 7, "start": 679, "end": 699, "juror12_start": 684, "scene": "11番に自分の広告製品の落書きを見せて説明する場面（要確認）"}, {"id": 8, "start": 697, "end": 711, "juror12_start": 699, "scene": "議長に落書きの癖を謝り、考えをまとめる助けになると話す場面（要確認）"}, {"id": 9, "start": 704, "end": 734, "juror12_start": 711, "scene": "全員が順に意見を述べて8番を説得しようと提案する場面"}, {"id": 10, "start": 1228, "end": 1239, "juror12_start": 1232, "scene": "議長と10番の言い合いに落ち着くよう声をかける場面（要確認）"}, {"id": 11, "start": 1236, "end": 1248, "juror12_start": 1239, "scene": "議長に進行役を替える必要はないと励ます場面（要確認）"}, {"id": 12, "start": 1314, "end": 1348, "juror12_start": 1342, "scene": "8番に証人が間違っていたらという仮定の意味を問う場面"}, {"id": 13, "start": 1347, "end": 1355, "juror12_start": 1348, "scene": "8番に証人は宣誓して証言したと反論する場面"}, {"id": 14, "start": 1353, "end": 1359, "juror12_start": 1356, "scene": "8番に証人が間違っていたとは思わないと答える場面"}, {"id": 15, "start": 1358, "end": 1367, "juror12_start": 1360, "scene": "8番に証言の正確さは断定できないと認める場面"}, {"id": 16, "start": 1583, "end": 1595, "juror12_start": 1584, "scene": "8番が取り出した同じ形のナイフの出所に驚いて尋ねる場面（要確認）"}, {"id": 17, "start": 1803, "end": 1827, "juror12_start": 1825, "scene": "8番の無記名投票の提案に3番のあとで賛成する場面（要確認）"}, {"id": 18, "start": 2028, "end": 2084, "juror12_start": 2051, "scene": "休憩中に11番へ行き詰まりと広告の仕事について話し、相手の職業を尋ねる場面（要確認）"}, {"id": 19, "start": 2082, "end": 2136, "juror12_start": 2084, "scene": "11番に広告業界で案を試すときの言い回しを笑い話として話す場面"}, {"id": 20, "start": 2479, "end": 2503, "juror12_start": 2488, "scene": "10番に続いて向かいの女性の目撃証言を8番へ突きつける場面（要確認）"}, {"id": 21, "start": 2532, "end": 2538, "juror12_start": 2534, "scene": "三目並べを止められた3番に落ち着くよう声をかける場面（要確認）"}, {"id": 22, "start": 2884, "end": 2899, "juror12_start": 2886, "scene": "咳止めを受け取る10番のあとで少年の無罪が信じられないと言う場面（要確認）"}, {"id": 23, "start": 3173, "end": 3224, "juror12_start": 3180, "scene": "11番の問いに、少年ならナイフを取りに戻る賭けに出ると答える場面"}, {"id": 24, "start": 3515, "end": 3556, "juror12_start": 3527, "scene": "3番のあとで老人の証言を検証する意味に疑問を示す場面（要確認）"}, {"id": 25, "start": 3534, "end": 3559, "juror12_start": 3556, "scene": "8番の説明に老人は少年を見ていないかもしれないと口を挟む場面（要確認）"}, {"id": 26, "start": 3890, "end": 3918, "juror12_start": 3895, "scene": "3番のあとで誰かが議論を再開しなければならないと言う場面（要確認）"}, {"id": 27, "start": 3919, "end": 3975, "juror12_start": 3958, "scene": "11番の演説のあとで思いつきの案を試しに出すと切り出す場面（要確認）"}, {"id": 28, "start": 3972, "end": 3988, "juror12_start": 3975, "scene": "議長に自分の案は大したものではなかったと引く場面（要確認）"}, {"id": 29, "start": 4053, "end": 4062, "juror12_start": 4056, "scene": "議長の点呼に有罪と答える場面（要確認）"}, {"id": 30, "start": 4695, "end": 4730, "juror12_start": 4717, "scene": "議長の精神科医の証言の説明に偏執的傾向という言葉だったと補う場面"}, {"id": 31, "start": 4722, "end": 4734, "juror12_start": 4730, "scene": "議長に少年が殺意を抱いていたのは無意識だと付け加える場面"}, {"id": 32, "start": 4823, "end": 4833, "juror12_start": 4827, "scene": "7番に雨で野球の試合が流れるだろうと声をかける場面（要確認）"}, {"id": 33, "start": 4835, "end": 4848, "juror12_start": 4842, "scene": "議長の提案募集に夕食にしようと提案する場面"}, {"id": 34, "start": 4844, "end": 4866, "juror12_start": 4848, "scene": "5番のもう一時間続けようという提案に同意する場面（要確認）"}, {"id": 35, "start": 4892, "end": 5013, "juror12_start": 4947, "scene": "3番のナイフの実演を見て上から下への刺し方に反論の余地がないと言う場面"}, {"id": 36, "start": 5032, "end": 5037, "juror12_start": 5034, "scene": "8番にどう思うか聞かれて分からないと答える場面（要確認）"}, {"id": 37, "start": 5036, "end": 5040, "juror12_start": 5037, "scene": "3番に重ねて聞かれても分からないと繰り返す場面（要確認）"}, {"id": 38, "start": 5325, "end": 5454, "juror12_start": 5332, "scene": "10番と9番の間に立って10番に落ち着くよう声をかける場面"}, {"id": 39, "start": 5640, "end": 5657, "juror12_start": 5646, "scene": "4番に証拠が多すぎて整理がつかず複雑だと迷いを示す場面"}, {"id": 40, "start": 5655, "end": 5667, "juror12_start": 5657, "scene": "4番に証拠を順序立てて並べるのは簡単ではないと答える場面"}, {"id": 41, "start": 5670, "end": 5685, "juror12_start": 5675, "scene": "議長に投票を有罪へ変えると宣言する場面"}, {"id": 42, "start": 5725, "end": 5741, "juror12_start": 5732, "scene": "3番に意見をころころ変えると言われて傷ついて言い返す場面（要確認）"}, {"id": 43, "start": 5860, "end": 5877, "juror12_start": 5866, "scene": "8番に女性証人が間違えた可能性を認めて無罪と言う場面（要確認）"}];
+let player,cur=-1,auto=false,loop=false,speed=1,timer=null,ready=false;
+const done=new Set(JSON.parse(localStorage.getItem("j12done")||"[]"));
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const $=id=>document.getElementById(id);
+SEG.forEach((g,i)=>{
+ const b=document.createElement("button");b.className="item"+(done.has(g.id)?" done":"");b.id="it"+i;
+ b.innerHTML=`<div class="n">${g.id}</div><div><div class="s">${g.scene}</div><div class="t">12番の声 ${fmt(g.juror12_start)}から</div></div><div class="time">${fmt(g.start)}–${fmt(g.end)}</div>`;
+ b.onclick=()=>play(i);$("list").appendChild(b);
+});
+SEG.forEach(()=>{const i=document.createElement("i");$("ticks").appendChild(i);});
+function prog(){[...$("ticks").children].forEach((e,j)=>e.classList.toggle("on",done.has(SEG[j].id)));
+ $("prog").textContent=`見終わった場面 ${done.size} / ${SEG.length}`;}
+prog();
+function onYouTubeIframeAPIReady(){player=new YT.Player("player",{videoId:VIDEO,
+ playerVars:{playsinline:1,rel:0},events:{onReady:()=>{ready=true;play(0,false);}}});}
+function play(i,autoplay=true){
+ if(i<0||i>=SEG.length)return;cur=i;const g=SEG[i];
+ document.querySelectorAll(".item").forEach((e,j)=>e.classList.toggle("active",j===i));
+ $("now").innerHTML=`<span class="no">${g.id} / ${SEG.length}</span>　${g.scene}`;
+ $("meta").textContent=`${fmt(g.start)}–${fmt(g.end)}（前の人のセリフから、次の人のセリフまで）`;
+ $("mark").style.left=((g.juror12_start-g.start)/(g.end-g.start)*100)+"%";
+ $("fill").style.width="0%";
+ if(!ready)return;
+ player.seekTo(g.start,true);player.setPlaybackRate(speed);
+ if(autoplay)player.playVideo();else player.pauseVideo();
+ clearInterval(timer);
+ timer=setInterval(()=>{
+  const t=player.getCurrentTime();
+  $("fill").style.width=Math.min(100,Math.max(0,(t-g.start)/(g.end-g.start)*100))+"%";
+  if(t>=g.end){
+   done.add(g.id);localStorage.setItem("j12done",JSON.stringify([...done]));
+   $("it"+i).classList.add("done");prog();
+   if(loop)play(cur);
+   else if(auto&&cur+1<SEG.length)play(cur+1);
+   else{player.pauseVideo();clearInterval(timer);}
+  }},200);
+}
+$("prev").onclick=()=>play(cur-1);
+$("next").onclick=()=>play(cur+1);
+$("replay").onclick=()=>play(cur<0?0:cur);
+$("auto").onclick=e=>{auto=!auto;e.target.classList.toggle("on",auto);};
+$("loop").onclick=e=>{loop=!loop;e.target.classList.toggle("on",loop);};
+$("speed").onclick=e=>{speed=speed===1?1.25:speed===1.25?0.75:1;
+ e.target.textContent="速度 "+speed.toFixed(2).replace(/0$/,"")+"×";
+ if(ready)player.setPlaybackRate(speed);};
+const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
