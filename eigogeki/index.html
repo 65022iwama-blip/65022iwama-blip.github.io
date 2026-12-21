@@ -60,6 +60,10 @@ summary{font-size:16px;cursor:pointer;padding:6px 0;font-weight:700}
 details textarea{min-height:110px;font-family:monospace;font-size:13px}
 details pre{background:#000;padding:10px;overflow:auto;font-size:12px;color:var(--sub)}
 .small{font-size:13px;color:var(--sub)}
+.realbox{border:2px solid var(--accent);background:var(--panel);padding:14px;margin:16px 0}
+.realbox h2{margin:0 0 6px;font-size:20px}
+.realbox .bar{margin:10px 0}
+#pdfFrame{width:100%;height:70vh;border:1px solid var(--line);background:#fff;display:none;margin-top:10px}
 #toast{position:fixed;left:12px;right:12px;bottom:14px;background:var(--accent);color:#000;padding:14px 16px;font-size:15px;font-weight:700;display:none;z-index:9}
 @media (max-width:560px){.tabs button{font-size:13px}.line .en{font-size:21px}header h1{font-size:38px}}
 </style>
@@ -70,6 +74,29 @@ details pre{background:#000;padding:10px;overflow:auto;font-size:12px;color:var(
   <p>台本を読む・隠す・Cue練習・英日対訳。通信なしで使えます。</p>
 </header>
 <main>
+  <section class="realbox">
+    <h2>Twelve Angry Men — 本物の音声と台本PDF</h2>
+    <p class="small">一度だけ、LexiStudia「英語劇」で保存した2ファイルを取り込んでください。音声は「オフライン用音声（MP3）」で役別<strong>12TH JUROR</strong>をDriveからダウンロード、PDFは「原本PDF」を開いた先で保存したものです。取り込めば端末内に残り、外では通信なしで再生・閲覧できます。</p>
+    <div class="bar">
+      <button id="audioBtn" class="primary">音声MP3を取り込む</button>
+      <input type="file" id="audioFile" accept="audio/*,.mp3" hidden>
+      <button id="pdfBtn" class="brass">台本PDFを取り込む</button>
+      <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
+    </div>
+    <audio id="audioPlayer" controls style="width:100%;display:none"></audio>
+    <div class="bar" id="audioTools" style="display:none">
+      <button id="back10">← 10秒戻る</button>
+      <button id="fwd10">10秒進む →</button>
+      <label style="flex:0 1 130px">音声の速度<select id="audioRate"><option value="0.8">0.8倍</option><option value="1" selected>1倍</option><option value="1.15">1.15倍</option></select></label>
+    </div>
+    <div class="bar">
+      <button id="pdfOpen" disabled>保存したPDFを開く</button>
+      <button id="pdfPreview" disabled>この画面でPDFを見る</button>
+    </div>
+    <iframe id="pdfFrame" title="台本PDF"></iframe>
+    <p class="small" id="fileStatus"></p>
+  </section>
+
   <div class="bar">
     <label>作品<select id="work"></select></label>
     <label>自分の役<select id="role"></select></label>
@@ -92,6 +119,8 @@ details pre{background:#000;padding:10px;overflow:auto;font-size:12px;color:var(
     <label><input type="checkbox" id="allPages">全編表示</label>
     <label><input type="checkbox" id="muteOwn">通し再生で自分の役を無音</label>
     <span class="sp"></span>
+    <label>声<select id="voice"><option value="">自動（英語）</option></select></label>
+    <button id="voiceTest">発音テスト</button>
     <label>速度<select id="rate"><option value="0.8">0.8倍</option><option value="1" selected>1倍</option><option value="1.15">1.15倍</option></select></label>
     <button id="playPage" class="primary">▶ 通し再生</button>
     <button id="stopPlay">■ 停止</button>
@@ -108,13 +137,13 @@ details pre{background:#000;padding:10px;overflow:auto;font-size:12px;color:var(
       <button id="importBtn" class="brass">JSONファイルを取り込む</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <button id="exportBtn">今のデータを書き出す</button>
-      <button id="resetBtn">サンプルに戻す</button>
+      <button id="resetBtn">空に戻す</button>
     </div>
     <textarea id="paste" placeholder="JSONを貼り付けて下のボタンを押すこともできます"></textarea>
     <div class="bar"><button id="pasteBtn">貼り付けたJSONを取り込む</button></div>
     <p class="small">形式（works の中に作品、lines の中に台詞1件ずつ）:</p>
-    <pre>{"works":[{"id":"mousetrap","title":"The Mousetrap","lines":[
- {"id":"m-1","page":1,"speaker":"MOLLIE","text":"...","ja":"...","stage":"ト書き","note":"注釈"}
+    <pre>{"works":[{"id":"twelve-angry-men","title":"Twelve Angry Men","lines":[
+ {"id":"t-1","page":1,"speaker":"12TH JUROR","text":"...","ja":"..."}
 ]}]}</pre>
   </details>
   <p class="small" id="offlineNote"></p>
@@ -122,15 +151,7 @@ details pre{background:#000;padding:10px;overflow:auto;font-size:12px;color:var(
 <div id="toast"></div>
 <script>
 "use strict";
-const SAMPLE={works:[{id:"sample",title:"サンプル台本 The Last Train（動作確認用）",lines:[
- {id:"s1",page:1,speaker:"MAYA",stage:"A small station, late at night.",text:"The last train is gone. We missed it by one minute.",ja:"終電は行ってしまった。1分違いで乗り遅れた。",note:"missed it by one minute = 1分差で逃した"},
- {id:"s2",page:1,speaker:"KEN",text:"One minute? Then it was never really ours to catch.",ja:"1分？じゃあ、そもそも乗れるはずがなかったんだ。",note:"ours to catch = 私たちが捕まえるべきもの"},
- {id:"s3",page:1,speaker:"MAYA",text:"Don't say that. Look — the station clock is slow.",ja:"そんなこと言わないで。見て、駅の時計が遅れている。",note:"slow = （時計が）遅れている"},
- {id:"s4",page:1,speaker:"KEN",stage:"He laughs, surprised.",text:"So we were early, and the train was wrong?",ja:"つまり僕らは早くて、電車の方が間違っていた？",note:""},
- {id:"s5",page:2,speaker:"MAYA",text:"Exactly. Now help me write that down before we forget.",ja:"その通り。忘れる前に書き留めるのを手伝って。",note:"before we forget = 忘れる前に"},
- {id:"s6",page:2,speaker:"KEN",text:"Fine. But if the next train is tomorrow, you owe me breakfast.",ja:"いいよ。でも次の電車が明日なら、朝ごはんは奢りだよ。",note:"you owe me = あなたは私に借りがある"},
- {id:"s7",page:2,speaker:"MAYA",text:"Deal. And this time, we run before the bell, not after it.",ja:"成立。今度はベルが鳴る前に走るのよ、後じゃなくて。",note:"Deal. = 取引成立"}
-]}]};
+const SAMPLE={works:[{id:"twelve-angry-men",title:"Twelve Angry Men",lines:[]}]};
 const LS={data:"eigogeki.data.v1",eval:"eigogeki.eval.v1",set:"eigogeki.set.v1"};
 let data=load(LS.data,SAMPLE), evals=load(LS.eval,{}), settings=load(LS.set,{});
 let mode="read", cueQueue=[], cueIdx=0, cueRevealed=false, playing=false, playSeq=0;
@@ -163,7 +184,7 @@ function fillSelectors(keep){
   if(role){const rp=[...new Set(w.lines.filter(l=>l.speaker===role).map(l=>l.page??1))]; if(rp.length) pgs=pgs.filter(p=>rp.includes(p));}
   psel.innerHTML=pgs.map(p=>`<option value="${p}">p.${p}</option>`).join("");
   if([...psel.options].some(o=>o.value==String(prevP))) psel.value=prevP;
-  settings={work:wsel.value,role:rsel.value,page:psel.value}; save(LS.set,settings);
+  settings={...settings,work:wsel.value,role:rsel.value,page:psel.value}; save(LS.set,settings);
 }
 function lineHTML(l){
   const own=l.speaker===ownRole()&&ownRole();
@@ -194,7 +215,7 @@ function render(){
   $("cueArea").hidden=mode!=="cue";
   $("list").hidden=mode==="cue";
   if(mode==="cue"){renderCue();return}
-  $("list").innerHTML=ls.length?ls.map(lineHTML).join(""):`<p>このページに台詞がありません。</p>`;
+  $("list").innerHTML=ls.length?ls.map(lineHTML).join(""):`<p>台詞データ（JSON）はまだ取り込まれていません。本物の音声と台本PDFは、上の黄色い枠から取り込めます。</p>`;
 }
 function buildCue(){
   const w=work(), role=ownRole();
@@ -250,13 +271,37 @@ function renderCue(){
   $("cueNext").onclick=next;
 }
 function renderStatusOnly(){const keep=$("cueArea").innerHTML;render();if(mode==="cue")renderCue()}
-function pickVoice(){const vs=speechSynthesis.getVoices();return vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+const GOOD_VOICES=["Samantha","Alex","Ava","Allison","Susan","Tom","Daniel","Karen","Moira","Google US English","Microsoft Aria","Microsoft Guy","Microsoft Jenny"];
+function englishVoices(){
+  return speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang))
+    .sort((a,b)=>{
+      const rank=v=>{const i=GOOD_VOICES.findIndex(n=>v.name.includes(n));return i<0?99:i};
+      const us=v=>/^en[-_]US/i.test(v.lang)?0:1;
+      return rank(a)-rank(b)||us(a)-us(b)||a.name.localeCompare(b.name)});
+}
+function fillVoices(){
+  if(!("speechSynthesis" in window))return;
+  const sel=$("voice"),vs=englishVoices(),keep=settings.voice||sel.value;
+  sel.innerHTML=`<option value="">自動（英語）</option>`+vs.map(v=>
+    `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+  if(vs.some(v=>v.voiceURI===keep))sel.value=keep;
+}
+function pickVoice(){
+  const vs=englishVoices();if(!vs.length)return null;
+  return vs.find(v=>v.voiceURI===$("voice").value)||vs[0];
+}
 function speak(text,onend){
   if(!("speechSynthesis" in window)){toast("この端末では読み上げが使えません");onend&&onend();return}
-  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=Number($("rate").value);
-  const v=pickVoice();if(v)u.voice=v;
-  u.onend=()=>onend&&onend();u.onerror=()=>onend&&onend();
-  speechSynthesis.speak(u);
+  const voice=pickVoice();
+  const parts=String(text).match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g)||[text];
+  let left=parts.length;
+  parts.forEach(part=>{
+    const u=new SpeechSynthesisUtterance(part.trim());
+    u.lang=voice?voice.lang:"en-US";u.rate=Number($("rate").value);u.pitch=1;
+    if(voice)u.voice=voice;
+    u.onend=u.onerror=()=>{if(--left===0&&onend)onend()};
+    speechSynthesis.speak(u);
+  });
 }
 function stopAll(){playSeq++;playing=false;if("speechSynthesis" in window)speechSynthesis.cancel();
   document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"))}
@@ -310,9 +355,61 @@ $("exportBtn").onclick=()=>{
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="eigogeki-data.json";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
-$("resetBtn").onclick=()=>{data=SAMPLE;save(LS.data,data);fillSelectors(false);cueQueue=[];render();toast("サンプルに戻しました")};
-if("speechSynthesis" in window)speechSynthesis.getVoices();
+$("resetBtn").onclick=()=>{data=SAMPLE;save(LS.data,data);fillSelectors(false);cueQueue=[];render();toast("空に戻しました")};
+if("speechSynthesis" in window){fillVoices();speechSynthesis.onvoiceschanged=fillVoices}
+$("voice").onchange=()=>{settings.voice=$("voice").value;save(LS.set,settings);
+  stopAll();speak("Voice test. One, two, three.")};
+$("voiceTest").onclick=()=>{stopAll();speak("Voice test. One, two, three.")};
 fillSelectors(false);render();
+
+// --- downloaded MP3 / PDF stored on this device (IndexedDB) ---
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("eigogeki-files",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("files");
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbPut(key,file){const db=await idb();return new Promise((res,rej)=>{
+  const tx=db.transaction("files","readwrite");tx.objectStore("files").put(file,key);
+  tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function idbGet(key){const db=await idb();return new Promise((res,rej)=>{
+  const rq=db.transaction("files").objectStore("files").get(key);
+  rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>rej(rq.error)})}
+let pdfBlob=null, pdfUrl=null;
+const mb=f=>(f.size/1048576).toFixed(1)+"MB";
+async function refreshFiles(){
+  try{
+    const audio=await idbGet("audio"), pdf=await idbGet("pdf");
+    const pl=$("audioPlayer");
+    if(audio){pl.src=URL.createObjectURL(audio);pl.style.display="block";
+      pl.playbackRate=Number($("audioRate").value);$("audioTools").style.display="flex"}
+    pdfBlob=pdf;$("pdfOpen").disabled=!pdf;$("pdfPreview").disabled=!pdf;
+    $("fileStatus").textContent=
+      (audio?"音声：保存済み（"+mb(audio)+"、オフラインで再生できます）　":"音声：未取り込み　")+
+      (pdf?"PDF：保存済み（"+mb(pdf)+"）":"PDF：未取り込み");
+  }catch(e){$("fileStatus").textContent="この開き方ではファイル保存が使えません。公開URL版で取り込んでください。"}
+}
+async function storeFile(key,f,label){
+  try{
+    await idbPut(key,f);
+    if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist().catch(()=>{});
+    await refreshFiles();toast(label+"を端末に保存しました（"+mb(f)+"）");
+  }catch(e){toast(label+"を保存できませんでした。空き容量を確認してください")}
+}
+$("audioBtn").onclick=()=>$("audioFile").click();
+$("pdfBtn").onclick=()=>$("pdfFile").click();
+$("audioFile").onchange=e=>{const f=e.target.files[0];if(f)storeFile("audio",f,"音声")};
+$("pdfFile").onchange=e=>{const f=e.target.files[0];if(f)storeFile("pdf",f,"PDF")};
+$("back10").onclick=()=>{const pl=$("audioPlayer");pl.currentTime=Math.max(0,pl.currentTime-10)};
+$("fwd10").onclick=()=>{const pl=$("audioPlayer");pl.currentTime=Math.min(pl.duration||pl.currentTime+10,pl.currentTime+10)};
+$("audioRate").onchange=()=>{$("audioPlayer").playbackRate=Number($("audioRate").value)};
+$("pdfOpen").onclick=()=>{if(pdfBlob)window.open(URL.createObjectURL(pdfBlob),"_blank")};
+$("pdfPreview").onclick=()=>{
+  if(!pdfBlob)return;
+  const fr=$("pdfFrame");
+  if(fr.style.display==="block"){fr.style.display="none";fr.removeAttribute("src");return}
+  if(pdfUrl)URL.revokeObjectURL(pdfUrl);
+  pdfUrl=URL.createObjectURL(pdfBlob);fr.src=pdfUrl;fr.style.display="block";
+  fr.scrollIntoView({behavior:"smooth",block:"start"});
+};
+refreshFiles();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js").then(()=>{$("offlineNote").textContent="オフライン準備完了。ホーム画面に追加すると、外でも通信なしで開けます。"})
   .catch(()=>{$("offlineNote").textContent="この開き方ではオフライン保存ができません。公開URLから開くと保存されます。"});
