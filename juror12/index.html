@@ -1,182 +1,69 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d3a52"><link rel="icon" href="icon.svg"><title>陪審員12番 — 十二人の怒れる男</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d3a52"><link rel="icon" href="icon.svg">
+<title>陪審員12番</title>
 <style>
-:root{--paper:#efe9da;--sheet:#fbf7ec;--ink:#1f2a33;--navy:#1d3a52;--brass:#9a742f;--mut:#6f6a5c;--line:#c9bfa6}
-*{box-sizing:border-box;border-radius:0!important}
-body{margin:0;color:var(--ink);font-family:-apple-system,"Hiragino Sans",sans-serif;
-background:repeating-linear-gradient(0deg,var(--paper) 0 31px,#e9e1cf 31px 32px)}
-header{max-width:780px;margin:auto;padding:22px 18px 0}
-.top{display:flex;justify-content:space-between;border-top:6px solid var(--navy);border-bottom:1px solid var(--navy);padding:8px 0;font-size:12px;letter-spacing:.28em;font-weight:700;color:var(--navy)}
-.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;padding:14px 0 6px}
-h1{font-family:"Hiragino Mincho ProN",Georgia,serif;font-size:34px;line-height:1.25;margin:0;font-weight:600}
-.big12{font-family:Georgia,serif;font-size:104px;line-height:.85;color:var(--navy)}
-.big12 small{display:block;font-size:13px;letter-spacing:.4em;color:var(--brass);text-align:right;font-family:-apple-system,sans-serif;font-weight:800}
-.sub{color:var(--mut);font-size:15px;border-bottom:3px double var(--navy);padding-bottom:12px}
-#ticks{display:flex;gap:2px;margin:12px 0 4px}
-#ticks i{flex:1;height:14px;background:#d8cfb8}
-#ticks i.on{background:var(--navy)}
-#prog{font-size:13px;color:var(--mut);letter-spacing:.08em}
-#wrap{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--navy);padding:12px 0}
-.inner{max-width:780px;margin:auto;padding:0 14px}
-.exhibit{background:var(--navy);color:#fbf7ec;font-size:12px;letter-spacing:.3em;font-weight:700;padding:7px 10px;display:flex;justify-content:space-between}
-#player{width:100%;aspect-ratio:16/9;background:#1f2a33;border:2px solid var(--navy);border-top:0;display:block}
-#pick{display:block;text-align:center;background:var(--sheet);border:1.5px solid var(--navy);color:var(--navy);padding:15px;font-size:17px;font-weight:800;margin-top:10px;cursor:pointer}
-#filestate{color:var(--mut);font-size:13px;padding:8px 2px 0}
-#now{padding:12px 2px 2px;font-size:20px;line-height:1.55;font-weight:700}
-#now .no{font-family:Georgia,serif;color:var(--brass);font-size:26px}
-#meta{color:var(--mut);font-size:13px;padding:0 2px 10px;font-variant-numeric:tabular-nums}
-#track{position:relative;height:10px;background:#d8cfb8;margin:0 2px 12px}
-#fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brass)}
-#mark{position:absolute;top:-4px;width:4px;height:18px;background:var(--navy)}
-.controls,.controls2{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:0}
-.controls2{grid-template-columns:1fr 1fr 1fr;margin-top:-1px}
-button{font:inherit;cursor:pointer}
-.controls button,.controls2 button{background:var(--sheet);border:1.5px solid var(--navy);margin-left:-1.5px;color:var(--navy);padding:15px 6px;font-size:16px;font-weight:800}
-.controls button:first-child,.controls2 button:first-child{margin-left:0}
-.controls button.main{background:var(--navy);color:#fff}
-button.on{background:var(--brass)!important;color:#fff!important}
-#list{max-width:780px;margin:auto;padding:8px 14px 52px}
-.listhead{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.3em;color:var(--navy);font-weight:800;padding:14px 2px 8px}
-.item{position:relative;display:grid;grid-template-columns:58px 1fr auto;gap:12px;width:100%;text-align:left;align-items:start;background:transparent;border:0;border-top:1px solid var(--line);padding:15px 8px 15px 14px;color:var(--ink)}
-.item:nth-child(even){background:rgba(251,247,236,.65)}
-.item .n{font-family:Georgia,serif;font-size:32px;line-height:1;color:var(--navy);border-left:4px solid var(--line);padding-left:8px}
-.item .s{font-size:17.5px;line-height:1.55;font-weight:600}
-.item .t{color:var(--mut);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
-.item .time{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--navy);border:1px solid var(--navy);padding:3px 6px;white-space:nowrap}
-.item.active{background:var(--sheet);box-shadow:inset 6px 0 0 var(--brass)}
-.item.active .n{color:var(--brass);border-left-color:var(--brass)}
-.item.done{opacity:.5}
-.item.done::after{content:"済";position:absolute;right:64px;top:12px;color:var(--brass);border:2px solid var(--brass);padding:1px 6px;font-weight:800;transform:rotate(-6deg)}
-
-#modes{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:12px}
-#modes button{background:var(--sheet);border:1.5px solid var(--navy);color:var(--navy);padding:14px;font-size:17px;font-weight:800}
-#modes button.on{background:var(--navy);color:#fff}
-#practice{display:none;background:var(--sheet);border:2px solid var(--navy);padding:22px 18px}
-#practice .pno{font-family:Georgia,serif;font-size:64px;color:var(--brass);line-height:1}
-#practice .pscene{font-size:24px;line-height:1.6;font-weight:700;margin:14px 0}
-#practice .ptime{font-size:17px;color:var(--mut)}
-#pbar{height:10px;background:#d8cfb8;margin:16px 0}
-#pbar i{display:block;height:100%;width:0;background:var(--brass)}
-</style></head><body>
-<header>
-<div class="top"><span>TWELVE ANGRY MEN</span><span>舞台版・全編</span></div>
-<div class="hero"><h1>十二人の怒れる男<br>陪審員12番の場面だけ</h1><div class="big12">12<small>JUROR</small></div></div>
-<div class="sub">前の人のセリフから、次の人のセリフまで。全43場面を順に再生します。</div>
-<div id="ticks"></div><div id="prog"></div></header>
-<div id="wrap"><div class="inner">
-<div id="offstate" style="border:1.5px solid var(--brass);color:var(--navy);background:var(--sheet);padding:12px;font-size:16px;font-weight:800;margin-bottom:12px">オフライン準備中… この表示が「準備完了」になるまでWi-Fiで開いたままにしてください</div><div id="modes"><button id="mVideo" class="on">映像（通信あり）</button><button id="mPractice">練習（オフライン）</button></div>
-<div id="practice"><div class="pno" id="pno">1</div><div class="pscene" id="pscene"></div>
-<div class="ptime" id="ptime"></div><div id="pmemo" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:18px;line-height:1.65"></div><div id="pkey" style="color:var(--navy);font-size:16px;line-height:1.6;margin-top:8px"></div><div id="pbar"><i></i></div>
-<div class="controls"><button id="pprev">‹ 前</button><button id="pstart" class="main">▶ 練習開始</button><button id="pnext">次 ›</button></div>
-<button id="pspeak" style="width:100%;margin-top:10px;background:var(--sheet);border:1.5px solid var(--navy);color:var(--navy);padding:14px;font-size:16px;font-weight:800">意味を声で読む</button></div>
-<div id="videobox"><div class="exhibit"><span>証拠映像</span><span>EXHIBIT A</span></div>
-<div id="player"></div>
-</div><div id="now">場面を選んでください</div><div id="meta"></div>
-<div id="track"><div id="fill"></div><div id="mark"></div></div>
-<div class="controls"><button id="prev">‹ 前の場面</button><button id="replay" class="main">▶ もう一度</button><button id="next">次の場面 ›</button></div>
-<div class="controls2"><button id="auto">連続再生</button><button id="loop">くり返し</button><button id="speed">速度 1.0×</button></div>
-</div></div>
-<div id="list"><div class="listhead"><span>場面一覧</span><span>43 SCENES</span></div></div>
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:#efe9da;color:#1f2a33;font-family:-apple-system,"Hiragino Sans",sans-serif}
+main{max-width:640px;margin:auto;padding:18px 18px 120px}
+#off{font-size:13px;color:#6f6a5c;border-bottom:1px solid #c9bfa6;padding-bottom:10px}
+#no{font-family:Georgia,serif;font-size:56px;color:#9a742f;margin:22px 0 6px}
+#scene{font-size:25px;line-height:1.55;font-weight:700}
+#key{font-size:21px;line-height:1.6;color:#1d3a52;border-left:5px solid #9a742f;padding-left:14px;margin:24px 0}
+#memo{font-size:19px;line-height:1.75}
+#time{color:#6f6a5c;font-size:15px;margin-top:18px}
+#bar{height:8px;background:#d8cfb8;margin-top:10px}#bar i{display:block;height:100%;width:0;background:#9a742f}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fbf7ec;border-top:2px solid #1d3a52;display:grid;grid-template-columns:1fr 1.4fr 1fr;max-width:640px;margin:auto}
+nav button{font:inherit;background:none;border:0;border-right:1px solid #c9bfa6;padding:20px 6px;font-size:19px;font-weight:800;color:#1d3a52}
+nav button:last-child{border-right:0}
+#start{width:100%;margin-top:26px;background:#1d3a52;color:#fff;border:0;padding:18px;font-size:19px;font-weight:800;font-family:inherit}
+#video{display:block;text-align:center;margin-top:18px;color:#6f6a5c;font-size:15px}
+</style></head><body><main>
+<div id="off">オフライン準備中…</div>
+<div id="no"></div><div id="scene"></div><div id="key"></div><div id="memo"></div>
+<div id="time"></div><div id="bar"><i></i></div>
+<button id="start">▶ 練習開始（合図音つき）</button>
+<a id="video" href="https://www.youtube.com/watch?v=ngbEpZ0tTjI" target="_blank" rel="noopener">映像をYouTubeで見る（通信あり）</a>
+</main>
+<nav><button id="prev">‹ 前</button><button id="speak">声で読む</button><button id="next">次 ›</button></nav>
 <script>
-const VIDEO="ngbEpZ0tTjI",SEG=[{"id": 1, "start": 198, "end": 226, "juror12_start": 200, "scene": "窓際で8番に眺めと事件への関心について話しかける場面（要確認）"}, {"id": 2, "start": 224, "end": 232, "juror12_start": 226, "scene": "8番に長く住んでいても向かいの建物に入ったことがないと話す場面"}, {"id": 3, "start": 300, "end": 312, "juror12_start": 308, "scene": "着席の際に11番へ検察官の印象を尋ねる場面（要確認）"}, {"id": 4, "start": 311, "end": 350, "juror12_start": 316, "scene": "11番に検察官の論理的な進め方に感心したと話す場面（要確認）"}, {"id": 5, "start": 347, "end": 355, "juror12_start": 350, "scene": "11番に検察官には推進力もあったと付け加える場面（要確認）"}, {"id": 6, "start": 361, "end": 372, "juror12_start": 365, "scene": "10番のスラムに関する話に数字で分析すればと口を挟む場面（要確認）"}, {"id": 7, "start": 679, "end": 699, "juror12_start": 684, "scene": "11番に自分の広告製品の落書きを見せて説明する場面（要確認）"}, {"id": 8, "start": 697, "end": 711, "juror12_start": 699, "scene": "議長に落書きの癖を謝り、考えをまとめる助けになると話す場面（要確認）"}, {"id": 9, "start": 704, "end": 734, "juror12_start": 711, "scene": "全員が順に意見を述べて8番を説得しようと提案する場面"}, {"id": 10, "start": 1228, "end": 1239, "juror12_start": 1232, "scene": "議長と10番の言い合いに落ち着くよう声をかける場面（要確認）"}, {"id": 11, "start": 1236, "end": 1248, "juror12_start": 1239, "scene": "議長に進行役を替える必要はないと励ます場面（要確認）"}, {"id": 12, "start": 1314, "end": 1348, "juror12_start": 1342, "scene": "8番に証人が間違っていたらという仮定の意味を問う場面"}, {"id": 13, "start": 1347, "end": 1355, "juror12_start": 1348, "scene": "8番に証人は宣誓して証言したと反論する場面"}, {"id": 14, "start": 1353, "end": 1359, "juror12_start": 1356, "scene": "8番に証人が間違っていたとは思わないと答える場面"}, {"id": 15, "start": 1358, "end": 1367, "juror12_start": 1360, "scene": "8番に証言の正確さは断定できないと認める場面"}, {"id": 16, "start": 1583, "end": 1595, "juror12_start": 1584, "scene": "8番が取り出した同じ形のナイフの出所に驚いて尋ねる場面（要確認）"}, {"id": 17, "start": 1803, "end": 1827, "juror12_start": 1825, "scene": "8番の無記名投票の提案に3番のあとで賛成する場面（要確認）"}, {"id": 18, "start": 2028, "end": 2084, "juror12_start": 2051, "scene": "休憩中に11番へ行き詰まりと広告の仕事について話し、相手の職業を尋ねる場面（要確認）"}, {"id": 19, "start": 2082, "end": 2136, "juror12_start": 2084, "scene": "11番に広告業界で案を試すときの言い回しを笑い話として話す場面"}, {"id": 20, "start": 2479, "end": 2503, "juror12_start": 2488, "scene": "10番に続いて向かいの女性の目撃証言を8番へ突きつける場面（要確認）"}, {"id": 21, "start": 2532, "end": 2538, "juror12_start": 2534, "scene": "三目並べを止められた3番に落ち着くよう声をかける場面（要確認）"}, {"id": 22, "start": 2884, "end": 2899, "juror12_start": 2886, "scene": "咳止めを受け取る10番のあとで少年の無罪が信じられないと言う場面（要確認）"}, {"id": 23, "start": 3173, "end": 3224, "juror12_start": 3180, "scene": "11番の問いに、少年ならナイフを取りに戻る賭けに出ると答える場面"}, {"id": 24, "start": 3515, "end": 3556, "juror12_start": 3527, "scene": "3番のあとで老人の証言を検証する意味に疑問を示す場面（要確認）"}, {"id": 25, "start": 3534, "end": 3559, "juror12_start": 3556, "scene": "8番の説明に老人は少年を見ていないかもしれないと口を挟む場面（要確認）"}, {"id": 26, "start": 3890, "end": 3918, "juror12_start": 3895, "scene": "3番のあとで誰かが議論を再開しなければならないと言う場面（要確認）"}, {"id": 27, "start": 3919, "end": 3975, "juror12_start": 3958, "scene": "11番の演説のあとで思いつきの案を試しに出すと切り出す場面（要確認）"}, {"id": 28, "start": 3972, "end": 3988, "juror12_start": 3975, "scene": "議長に自分の案は大したものではなかったと引く場面（要確認）"}, {"id": 29, "start": 4053, "end": 4062, "juror12_start": 4056, "scene": "議長の点呼に有罪と答える場面（要確認）"}, {"id": 30, "start": 4695, "end": 4730, "juror12_start": 4717, "scene": "議長の精神科医の証言の説明に偏執的傾向という言葉だったと補う場面"}, {"id": 31, "start": 4722, "end": 4734, "juror12_start": 4730, "scene": "議長に少年が殺意を抱いていたのは無意識だと付け加える場面"}, {"id": 32, "start": 4823, "end": 4833, "juror12_start": 4827, "scene": "7番に雨で野球の試合が流れるだろうと声をかける場面（要確認）"}, {"id": 33, "start": 4835, "end": 4848, "juror12_start": 4842, "scene": "議長の提案募集に夕食にしようと提案する場面"}, {"id": 34, "start": 4844, "end": 4866, "juror12_start": 4848, "scene": "5番のもう一時間続けようという提案に同意する場面（要確認）"}, {"id": 35, "start": 4892, "end": 5013, "juror12_start": 4947, "scene": "3番のナイフの実演を見て上から下への刺し方に反論の余地がないと言う場面"}, {"id": 36, "start": 5032, "end": 5037, "juror12_start": 5034, "scene": "8番にどう思うか聞かれて分からないと答える場面（要確認）"}, {"id": 37, "start": 5036, "end": 5040, "juror12_start": 5037, "scene": "3番に重ねて聞かれても分からないと繰り返す場面（要確認）"}, {"id": 38, "start": 5325, "end": 5454, "juror12_start": 5332, "scene": "10番と9番の間に立って10番に落ち着くよう声をかける場面"}, {"id": 39, "start": 5640, "end": 5657, "juror12_start": 5646, "scene": "4番に証拠が多すぎて整理がつかず複雑だと迷いを示す場面"}, {"id": 40, "start": 5655, "end": 5667, "juror12_start": 5657, "scene": "4番に証拠を順序立てて並べるのは簡単ではないと答える場面"}, {"id": 41, "start": 5670, "end": 5685, "juror12_start": 5675, "scene": "議長に投票を有罪へ変えると宣言する場面"}, {"id": 42, "start": 5725, "end": 5741, "juror12_start": 5732, "scene": "3番に意見をころころ変えると言われて傷ついて言い返す場面（要確認）"}, {"id": 43, "start": 5860, "end": 5877, "juror12_start": 5866, "scene": "8番に女性証人が間違えた可能性を認めて無罪と言う場面（要確認）"}];
-let player,cur=-1,auto=false,loop=false,speed=1,timer=null,ready=false;
-const done=new Set(JSON.parse(localStorage.getItem("j12done")||"[]"));
-const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const SEG=[{"id": 1, "start": 198, "end": 226, "juror12_start": 200, "scene": "窓際で8番に眺めと事件への関心について話しかける場面（要確認）"}, {"id": 2, "start": 224, "end": 232, "juror12_start": 226, "scene": "8番に長く住んでいても向かいの建物に入ったことがないと話す場面"}, {"id": 3, "start": 300, "end": 312, "juror12_start": 308, "scene": "着席の際に11番へ検察官の印象を尋ねる場面（要確認）"}, {"id": 4, "start": 311, "end": 350, "juror12_start": 316, "scene": "11番に検察官の論理的な進め方に感心したと話す場面（要確認）"}, {"id": 5, "start": 347, "end": 355, "juror12_start": 350, "scene": "11番に検察官には推進力もあったと付け加える場面（要確認）"}, {"id": 6, "start": 361, "end": 372, "juror12_start": 365, "scene": "10番のスラムに関する話に数字で分析すればと口を挟む場面（要確認）"}, {"id": 7, "start": 679, "end": 699, "juror12_start": 684, "scene": "11番に自分の広告製品の落書きを見せて説明する場面（要確認）"}, {"id": 8, "start": 697, "end": 711, "juror12_start": 699, "scene": "議長に落書きの癖を謝り、考えをまとめる助けになると話す場面（要確認）"}, {"id": 9, "start": 704, "end": 734, "juror12_start": 711, "scene": "全員が順に意見を述べて8番を説得しようと提案する場面"}, {"id": 10, "start": 1228, "end": 1239, "juror12_start": 1232, "scene": "議長と10番の言い合いに落ち着くよう声をかける場面（要確認）"}, {"id": 11, "start": 1236, "end": 1248, "juror12_start": 1239, "scene": "議長に進行役を替える必要はないと励ます場面（要確認）"}, {"id": 12, "start": 1314, "end": 1348, "juror12_start": 1342, "scene": "8番に証人が間違っていたらという仮定の意味を問う場面"}, {"id": 13, "start": 1347, "end": 1355, "juror12_start": 1348, "scene": "8番に証人は宣誓して証言したと反論する場面"}, {"id": 14, "start": 1353, "end": 1359, "juror12_start": 1356, "scene": "8番に証人が間違っていたとは思わないと答える場面"}, {"id": 15, "start": 1358, "end": 1367, "juror12_start": 1360, "scene": "8番に証言の正確さは断定できないと認める場面"}, {"id": 16, "start": 1583, "end": 1595, "juror12_start": 1584, "scene": "8番が取り出した同じ形のナイフの出所に驚いて尋ねる場面（要確認）"}, {"id": 17, "start": 1803, "end": 1827, "juror12_start": 1825, "scene": "8番の無記名投票の提案に3番のあとで賛成する場面（要確認）"}, {"id": 18, "start": 2028, "end": 2084, "juror12_start": 2051, "scene": "休憩中に11番へ行き詰まりと広告の仕事について話し、相手の職業を尋ねる場面（要確認）"}, {"id": 19, "start": 2082, "end": 2136, "juror12_start": 2084, "scene": "11番に広告業界で案を試すときの言い回しを笑い話として話す場面"}, {"id": 20, "start": 2479, "end": 2503, "juror12_start": 2488, "scene": "10番に続いて向かいの女性の目撃証言を8番へ突きつける場面（要確認）"}, {"id": 21, "start": 2532, "end": 2538, "juror12_start": 2534, "scene": "三目並べを止められた3番に落ち着くよう声をかける場面（要確認）"}, {"id": 22, "start": 2884, "end": 2899, "juror12_start": 2886, "scene": "咳止めを受け取る10番のあとで少年の無罪が信じられないと言う場面（要確認）"}, {"id": 23, "start": 3173, "end": 3224, "juror12_start": 3180, "scene": "11番の問いに、少年ならナイフを取りに戻る賭けに出ると答える場面"}, {"id": 24, "start": 3515, "end": 3556, "juror12_start": 3527, "scene": "3番のあとで老人の証言を検証する意味に疑問を示す場面（要確認）"}, {"id": 25, "start": 3534, "end": 3559, "juror12_start": 3556, "scene": "8番の説明に老人は少年を見ていないかもしれないと口を挟む場面（要確認）"}, {"id": 26, "start": 3890, "end": 3918, "juror12_start": 3895, "scene": "3番のあとで誰かが議論を再開しなければならないと言う場面（要確認）"}, {"id": 27, "start": 3919, "end": 3975, "juror12_start": 3958, "scene": "11番の演説のあとで思いつきの案を試しに出すと切り出す場面（要確認）"}, {"id": 28, "start": 3972, "end": 3988, "juror12_start": 3975, "scene": "議長に自分の案は大したものではなかったと引く場面（要確認）"}, {"id": 29, "start": 4053, "end": 4062, "juror12_start": 4056, "scene": "議長の点呼に有罪と答える場面（要確認）"}, {"id": 30, "start": 4695, "end": 4730, "juror12_start": 4717, "scene": "議長の精神科医の証言の説明に偏執的傾向という言葉だったと補う場面"}, {"id": 31, "start": 4722, "end": 4734, "juror12_start": 4730, "scene": "議長に少年が殺意を抱いていたのは無意識だと付け加える場面"}, {"id": 32, "start": 4823, "end": 4833, "juror12_start": 4827, "scene": "7番に雨で野球の試合が流れるだろうと声をかける場面（要確認）"}, {"id": 33, "start": 4835, "end": 4848, "juror12_start": 4842, "scene": "議長の提案募集に夕食にしようと提案する場面"}, {"id": 34, "start": 4844, "end": 4866, "juror12_start": 4848, "scene": "5番のもう一時間続けようという提案に同意する場面（要確認）"}, {"id": 35, "start": 4892, "end": 5013, "juror12_start": 4947, "scene": "3番のナイフの実演を見て上から下への刺し方に反論の余地がないと言う場面"}, {"id": 36, "start": 5032, "end": 5037, "juror12_start": 5034, "scene": "8番にどう思うか聞かれて分からないと答える場面（要確認）"}, {"id": 37, "start": 5036, "end": 5040, "juror12_start": 5037, "scene": "3番に重ねて聞かれても分からないと繰り返す場面（要確認）"}, {"id": 38, "start": 5325, "end": 5454, "juror12_start": 5332, "scene": "10番と9番の間に立って10番に落ち着くよう声をかける場面"}, {"id": 39, "start": 5640, "end": 5657, "juror12_start": 5646, "scene": "4番に証拠が多すぎて整理がつかず複雑だと迷いを示す場面"}, {"id": 40, "start": 5655, "end": 5667, "juror12_start": 5657, "scene": "4番に証拠を順序立てて並べるのは簡単ではないと答える場面"}, {"id": 41, "start": 5670, "end": 5685, "juror12_start": 5675, "scene": "議長に投票を有罪へ変えると宣言する場面"}, {"id": 42, "start": 5725, "end": 5741, "juror12_start": 5732, "scene": "3番に意見をころころ変えると言われて傷ついて言い返す場面（要確認）"}, {"id": 43, "start": 5860, "end": 5877, "juror12_start": 5866, "scene": "8番に女性証人が間違えた可能性を認めて無罪と言う場面（要確認）"}],MEMOS=[{"id": 1, "meaning": "議論に入る前の軽い話しかけ。窓の外の眺めを悪くないと評して、8番と世間話を始めようとしている。重い議論の前の世間話として、場の空気を和らげる一言になっている。", "key": "view：見た結果として目の前に広がるもの＝眺め。物事の見え方から意見の意味にも伸びる"}, {"id": 2, "meaning": "ずっとこの町に住んでいるのに、向かいの建物に入ったことがないのが自分でも意外だ、と笑って話している。", "key": "funny：笑える、だけでなく「変だ・意外だ」という感覚。ここは後者"}, {"id": 3, "meaning": "11番に、検察官をどう見たか尋ねている。自分の感想を言う前に相手の受け取り方を確かめる世間話。事件そのものより、法廷での見せ方への関心が先に出ている。", "key": "impression：押し付けられた跡＝心に残った印象。感想そのものではなく残り方を指す"}, {"id": 4, "meaning": "検察官は頭が切れ、論点を一つずつ順序立てて押し込んでいく進め方が見事だったと感心している。証拠の中身より、話の進め方のうまさに目が行っている。", "key": "sharp：刃物の鋭さが頭の回転へ伸びた語。切れ者、鋭いという意味になる"}, {"id": 5, "meaning": "検察官には論理だけでなく、ぐいぐい進める勢いもあったと付け加えて、感心を強めている。短い付け足しだが、検察側への信頼がにじむ言い方である。", "key": "drive：前に押し進める力。車の運転だけでなく推進力・意欲にもなる"}, {"id": 6, "meaning": "数字を分析すれば傾向が見えるはずだ、と広告屋らしい数字の見方で口を挟もうとしている人の話を数字の話へ置き換える、彼の仕事柄らしい反応である。（要確認）", "key": "figures：形・姿が転じて数字。金額や統計の数値を指すことが多い"}, {"id": 7, "meaning": "落書きは自分が広告代理店で担当する製品の絵で、宣伝文句も自分が書いたと得意げに説明している（要確認）", "key": "doodle：考え事の合間に描く落書き。真剣な絵ではなく手遊びの線"}, {"id": 8, "meaning": "落書きの癖を謝りつつ、描いている方が頭が整理されて考えがはっきりすると言い訳している謝りながらも自分のやり方を守る、少し開き直った言い方である。（要確認）", "key": "habit：身に付いて離れない癖。良い習慣だけを指す語ではない"}, {"id": 9, "meaning": "8番を説得するのが自分たちの役目だとして、全員が一人ずつ短く意見を述べる進め方を提案している。自分が仕切るのではなく、進め方の案だけを出す形である。", "key": "convince：相手の心を勝ち取って納得させる。ただ説明するより結果に寄る語"}, {"id": 10, "meaning": "言い合う議長と10番に、そんなに熱くなるな、たいしたことではないと場を冷まそうとしている議論の中身には触れず、熱だけを下げようとする声かけである。（要確認）", "key": "take it easy：力を抜いて楽に構える。落ち着け、無理するなの両方に使える"}, {"id": 11, "meaning": "議長は立派に進行している、誰も交代を望んでいないと励まして、場を収めようとしている議長をかばうことで、話し合い自体を続けさせようとしている。（要確認）", "key": "nobody wants to：誰も〜したがらない。wantは欲求で、望む気持ちの向きを表す"}, {"id": 12, "meaning": "証人が間違っていたら、という仮定が理解できず、では証人を呼ぶ意味は何かと8番に問い返している。", "key": "supposing：仮に〜だと置いてみる。事実ではなく頭の中で置いた前提"}, {"id": 13, "meaning": "証人は証言台で宣誓して話したのだから、間違えるはずがないという前提で8番に反論している。宣誓という形を根拠にして、証言を疑う余地を閉じようとしている。", "key": "under oath：誓いの下にある状態。宣誓したうえで、という意味になる"}, {"id": 14, "meaning": "証人が間違っていたとは思わないと、ためらいながらも有罪側の見方を守って答えている。短い答えだが、有罪側に踏みとどまる意思が見える。", "key": "think so：soは前に出た内容を受ける。そう思う、という受け答えになる"}, {"id": 15, "meaning": "人の記憶の正確さは誰にも断定できず、科学のように割り切れる話ではないと譲歩している。ここで初めて、証言への疑いに少しだけ近づいている。", "key": "exact：ぴたりと合って狂いがない。正確さの厳密さを指す語"}, {"id": 16, "meaning": "8番が同じ形のナイフを取り出したことに驚き、どこから手に入れたのかと出所を尋ねている新しい証拠の登場に、驚きが先に口から出た反応である。（要確認）", "key": "come from：出てきた元をたどる言い方。出所・由来を聞くときに使う"}, {"id": 17, "meaning": "無記名投票の提案に賛成し、その条件を受け入れる側に回っている短い賛成だが、投票の進め方を変える提案を受け入れたことになる。（要確認）", "key": "check：確認の印を付ける感覚から、了解・賛成の短い返事になる"}, {"id": 18, "meaning": "議論が行き詰まっているとぼやき、広告の仕事の話をして11番の職業まで尋ねる雑談をしている事件から離れた雑談で、場の緊張をほぐす役割もしている。（要確認）", "key": "hung up：引っ掛かって進めない状態。行き詰まりを表す言い回し"}, {"id": 19, "meaning": "広告業界で思いつきの案を試すときの言い回しを紹介し、相手が時計職人だと知って驚いている。仕事の話を笑いに変える、彼の軽い調子が出ている場面である。", "key": "throw it out：外へ放り出して反応を見る。案を試しに出す感覚"}, {"id": 20, "meaning": "向かいの女性が窓越しに刺す場面を見た証言を持ち出し、それで十分ではないかと8番に迫っている目撃証言を決め手として、議論を終わらせたい気持ちが出ている。（要確認）", "key": "enough：必要を満たす量・程度。これで足りる、という判断の語"}, {"id": 21, "meaning": "三目並べを止められて熱くなる3番に、まあ落ち着けと声をかけて場をなだめている争いを止める役を、短い一言で引き受けようとしている。（要確認）", "key": "all right：大丈夫・分かったの合図。ここでは相手を落ち着かせる前置き"}, {"id": 22, "meaning": "何と言われようと、少年が無罪だとはどうしても思えないと有罪の立場を崩さずに言っている証拠の検証が進んでも、結論だけは変えまいとする言い方である。（要確認）", "key": "say what you like：好きなことを言えばいい。相手の反論を受け流す前置き"}, {"id": 23, "meaning": "自分が少年なら、見られていないと賭けてナイフを取りに戻るだろうと、少年の行動を推測している。少年の立場に自分を置いて、行動の理由を組み立てている。", "key": "take a chance：結果が分からない方へ踏み出す。賭けに出る感覚"}, {"id": 24, "meaning": "老人の証言を再現しても何が証明できるのか分からない、老人は少年が走り出るのを見たと言ったはずだと疑問を示している（要確認）", "key": "prove：証拠で示して確かめる。ただ言うのではなく裏付けで示すこと"}, {"id": 25, "meaning": "もしかすると老人は少年を見ていなかったのかもしれない、と8番の説明に半ば乗って口を挟んでいる言い切らずに可能性だけを口にして、周りの反応をうかがっている。（要確認）", "key": "maybe：あり得るかもしれない。断定を避けて可能性だけを置く語"}, {"id": 26, "meaning": "誰かが議論を再開しなければならないと、止まった話し合いを自分から動かそうとしている誰も口を開かない空気に耐えかねて、自分から切り出した形である。（要確認）", "key": "start it off：物事の口火を切る。始まりの一押しを指す言い回し"}, {"id": 27, "meaning": "大して考えていない思いつきだが、試しに出してみると前置きして、自分の案を切り出している案の中身より、出すときの言い回しに仕事柄が出ている。（要確認）", "key": "cutie：かわいいもの、が転じて気の利いた案。ここは自慢げな冗談めかし"}, {"id": 28, "meaning": "自分の案はたいしたものではなかったと、議長の反応を受けてあっさり引いている自分の案に固執せず、軽く引くところが彼らしい。（要確認）", "key": "anyway：とにかく・いずれにせよ。話を切り上げる働きもする"}, {"id": 29, "meaning": "議長の点呼に答えて、有罪と一言だけ宣言している理由は述べず、結論だけを短く示す答え方である。（要確認）", "key": "guilty：罪を負っている状態。有罪という判決の言葉になる"}, {"id": 30, "meaning": "精神科医の証言にあった言葉は、偏った思い込みの傾向という表現だったと議長の説明を補っている。言葉を正確に思い出そうとする、細部へのこだわりが見える。", "key": "tendencies：傾いていく向き。性格や考えの偏りの方向を指す"}, {"id": 31, "meaning": "少年が父親を殺したい気持ちは、本人の意識の下にあったのだと議長の説明に付け加えている。専門家の説明を借りて、少年の動機を説明しようとしている。", "key": "unconscious：意識の外にある。un-は否定で、気付いていない状態"}, {"id": 32, "meaning": "雨が降ってきたのを見て、7番の楽しみにしていた野球の試合は流れるだろうと声をかけている重い議論の合間に、天気と野球の世間話を挟んでいる。（要確認）", "key": "there goes：あれで〜が消えていく。残念な成り行きを言う言い回し"}, {"id": 33, "meaning": "議長が提案を求めたのに対し、夕食にしようと自分の希望を出している。議論より食事を優先したい気持ちが素直に出た提案である。", "key": "dinner：夕食。昼食ではなく一日の主になる食事を指すことが多い"}, {"id": 34, "meaning": "もう一時間続けようという5番の提案に、異存はないと同意している自分から決めず、他人の提案に乗る形の同意である。（要確認）", "key": "OK with me：私の側では問題ない。相手の案を受け入れる返事"}, {"id": 35, "meaning": "ナイフは上から下へ刺さる形だったとして、3番の実演を見たあと反論の余地はないと認めている。実演を見て、刺し方の向きが決め手だと受け取っている。", "key": "argument：言い争いだけでなく、理屈・反論そのものも指す語"}, {"id": 36, "meaning": "8番にどう思うか聞かれ、自分の判断が定まらず分からないと答えている有罪とも無罪とも言えず、判断が揺れていることが分かる。（要確認）", "key": "I don't know：知らない、だけでなく決めかねている返事にもなる"}, {"id": 37, "meaning": "3番に重ねて聞かれても、やはり分からないと繰り返し、判断を避け続けている繰り返すことで、決められない状態そのものを示している。（要確認）", "key": "I don't know：知らない、だけでなく決めかねている返事にもなる"}, {"id": 38, "meaning": "10番と9番の間に立って、少し落ち着けばいいのにと10番をなだめようとしている。体を間に入れて止める、言葉より行動が先の場面である。", "key": "quieted down：騒ぎが静まっていく。downは勢いが下がる方向を表す"}, {"id": 39, "meaning": "証拠が多すぎて整理がつかず、事態が複雑で判断に迷っていると4番に正直に言っている。証拠の多さに圧倒されて、判断を先送りしたくなっている。", "key": "sift：ふるいにかけて分ける。大量の情報から要るものを選り分ける感覚"}, {"id": 40, "meaning": "証拠を順序立てて並べるのは簡単なことではないと、自分の迷いを正当化するように答えている。整理できない理由を、作業の難しさのせいにしている。", "key": "arrange：整えて並べる。散らかったものを順序のある形にする"}, {"id": 41, "meaning": "議長に、自分の投票を有罪へ変えると宣言し、少年は有罪だと思うと言っている。迷いの末に有罪へ戻る、彼の揺れが表れた宣言である。", "key": "changing my vote：自分の票を移す。意見が変わったことを票の動きで示す"}, {"id": 42, "meaning": "意見をころころ変えると3番にからかわれ、待て、そんな言い方をする権利はないと傷ついて言い返している（要確認）", "key": "right：まっすぐ・正しい、が転じて権利。認められた正しさの範囲"}, {"id": 43, "meaning": "女性証人が間違えた可能性はあると認め、無罪に投票すると8番に答えている証言への疑いを受け入れ、最後に無罪側へ移った答えである。（要確認）", "key": "not guilty：罪を負っていない。無罪という判決の言葉になる"}];
+let i=Number(localStorage.getItem("j12i")||0),timer=null,actx=null;
 const $=id=>document.getElementById(id);
-SEG.forEach((g,i)=>{
- const b=document.createElement("button");b.className="item"+(done.has(g.id)?" done":"");b.id="it"+i;
- b.innerHTML=`<div class="n">${g.id}</div><div><div class="s">${g.scene}</div><div class="t">12番の声 ${fmt(g.juror12_start)}から</div></div><div class="time">${fmt(g.start)}–${fmt(g.end)}</div>`;
- b.onclick=()=>play(i);$("list").appendChild(b);
-});
-SEG.forEach(()=>{const i=document.createElement("i");$("ticks").appendChild(i);});
-function prog(){[...$("ticks").children].forEach((e,j)=>e.classList.toggle("on",done.has(SEG[j].id)));
- $("prog").textContent=`見終わった場面 ${done.size} / ${SEG.length}`;}
-prog();
-function onYouTubeIframeAPIReady(){player=new YT.Player("player",{videoId:VIDEO,
- playerVars:{playsinline:1,rel:0},events:{onReady:()=>{ready=true;play(0,false);}}});}
-function play(i,autoplay=true){
- if(i<0||i>=SEG.length)return;cur=i;const g=SEG[i];
- document.querySelectorAll(".item").forEach((e,j)=>e.classList.toggle("active",j===i));
- $("now").innerHTML=`<span class="no">${g.id} / ${SEG.length}</span>　${g.scene}`;
- $("meta").textContent=`${fmt(g.start)}–${fmt(g.end)}（前の人のセリフから、次の人のセリフまで）`;
- $("mark").style.left=((g.juror12_start-g.start)/(g.end-g.start)*100)+"%";
- $("fill").style.width="0%";
- if(!ready)return;
- player.seekTo(g.start,true);player.setPlaybackRate(speed);
- if(autoplay)player.playVideo();else player.pauseVideo();
- clearInterval(timer);
- timer=setInterval(()=>{
-  const t=player.getCurrentTime();
-  $("fill").style.width=Math.min(100,Math.max(0,(t-g.start)/(g.end-g.start)*100))+"%";
-  if(t>=g.end){
-   done.add(g.id);localStorage.setItem("j12done",JSON.stringify([...done]));
-   $("it"+i).classList.add("done");prog();
-   if(loop)play(cur);
-   else if(auto&&cur+1<SEG.length)play(cur+1);
-   else{player.pauseVideo();clearInterval(timer);}
-  }},200);
+function show(){
+ const g=SEG[i],m=MEMOS.find(x=>x.id===g.id);
+ $("no").textContent=g.id+" / 43";
+ $("scene").textContent=g.scene.replace("（要確認）","");
+ $("key").textContent=m?m.key:"";
+ $("memo").textContent=m?m.meaning:"";
+ $("time").textContent="目安 "+(g.end-g.start)+"秒 ／ あなたの声は "+(g.juror12_start-g.start)+"秒後から";
+ document.querySelector("#bar i").style.width="0%";
+ localStorage.setItem("j12i",i);
 }
-$("prev").onclick=()=>play(cur-1);
-$("next").onclick=()=>play(cur+1);
-$("replay").onclick=()=>play(cur<0?0:cur);
-$("auto").onclick=e=>{auto=!auto;e.target.classList.toggle("on",auto);};
-$("loop").onclick=e=>{loop=!loop;e.target.classList.toggle("on",loop);};
-$("speed").onclick=e=>{speed=speed===1?1.25:speed===1.25?0.75:1;
- e.target.textContent="速度 "+speed.toFixed(2).replace(/0$/,"")+"×";
- if(ready)player.setPlaybackRate(speed);};
-const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(async()=>{
-  const c=await caches.open("j12-v5");await c.addAll(["./","index.html","manifest.json","icon.svg"]);
-  document.getElementById("offstate").textContent="オフライン準備完了。機内モードでも練習モードが開けます";
- }).catch(()=>{document.getElementById("offstate").textContent="オフライン準備に失敗しました。Wi-Fiで開き直してください";});}
-
-const MEMOS=[{"id": 1, "meaning": "議論に入る前の軽い話しかけ。窓の外の眺めを悪くないと評して、8番と世間話を始めようとしている。重い議論の前の世間話として、場の空気を和らげる一言になっている。", "key": "view：見た結果として目の前に広がるもの＝眺め。物事の見え方から意見の意味にも伸びる"}, {"id": 2, "meaning": "ずっとこの町に住んでいるのに、向かいの建物に入ったことがないのが自分でも意外だ、と笑って話している。", "key": "funny：笑える、だけでなく「変だ・意外だ」という感覚。ここは後者"}, {"id": 3, "meaning": "11番に、検察官をどう見たか尋ねている。自分の感想を言う前に相手の受け取り方を確かめる世間話。事件そのものより、法廷での見せ方への関心が先に出ている。", "key": "impression：押し付けられた跡＝心に残った印象。感想そのものではなく残り方を指す"}, {"id": 4, "meaning": "検察官は頭が切れ、論点を一つずつ順序立てて押し込んでいく進め方が見事だったと感心している。証拠の中身より、話の進め方のうまさに目が行っている。", "key": "sharp：刃物の鋭さが頭の回転へ伸びた語。切れ者、鋭いという意味になる"}, {"id": 5, "meaning": "検察官には論理だけでなく、ぐいぐい進める勢いもあったと付け加えて、感心を強めている。短い付け足しだが、検察側への信頼がにじむ言い方である。", "key": "drive：前に押し進める力。車の運転だけでなく推進力・意欲にもなる"}, {"id": 6, "meaning": "数字を分析すれば傾向が見えるはずだ、と広告屋らしい数字の見方で口を挟もうとしている人の話を数字の話へ置き換える、彼の仕事柄らしい反応である。（要確認）", "key": "figures：形・姿が転じて数字。金額や統計の数値を指すことが多い"}, {"id": 7, "meaning": "落書きは自分が広告代理店で担当する製品の絵で、宣伝文句も自分が書いたと得意げに説明している（要確認）", "key": "doodle：考え事の合間に描く落書き。真剣な絵ではなく手遊びの線"}, {"id": 8, "meaning": "落書きの癖を謝りつつ、描いている方が頭が整理されて考えがはっきりすると言い訳している謝りながらも自分のやり方を守る、少し開き直った言い方である。（要確認）", "key": "habit：身に付いて離れない癖。良い習慣だけを指す語ではない"}, {"id": 9, "meaning": "8番を説得するのが自分たちの役目だとして、全員が一人ずつ短く意見を述べる進め方を提案している。自分が仕切るのではなく、進め方の案だけを出す形である。", "key": "convince：相手の心を勝ち取って納得させる。ただ説明するより結果に寄る語"}, {"id": 10, "meaning": "言い合う議長と10番に、そんなに熱くなるな、たいしたことではないと場を冷まそうとしている議論の中身には触れず、熱だけを下げようとする声かけである。（要確認）", "key": "take it easy：力を抜いて楽に構える。落ち着け、無理するなの両方に使える"}, {"id": 11, "meaning": "議長は立派に進行している、誰も交代を望んでいないと励まして、場を収めようとしている議長をかばうことで、話し合い自体を続けさせようとしている。（要確認）", "key": "nobody wants to：誰も〜したがらない。wantは欲求で、望む気持ちの向きを表す"}, {"id": 12, "meaning": "証人が間違っていたら、という仮定が理解できず、では証人を呼ぶ意味は何かと8番に問い返している。", "key": "supposing：仮に〜だと置いてみる。事実ではなく頭の中で置いた前提"}, {"id": 13, "meaning": "証人は証言台で宣誓して話したのだから、間違えるはずがないという前提で8番に反論している。宣誓という形を根拠にして、証言を疑う余地を閉じようとしている。", "key": "under oath：誓いの下にある状態。宣誓したうえで、という意味になる"}, {"id": 14, "meaning": "証人が間違っていたとは思わないと、ためらいながらも有罪側の見方を守って答えている。短い答えだが、有罪側に踏みとどまる意思が見える。", "key": "think so：soは前に出た内容を受ける。そう思う、という受け答えになる"}, {"id": 15, "meaning": "人の記憶の正確さは誰にも断定できず、科学のように割り切れる話ではないと譲歩している。ここで初めて、証言への疑いに少しだけ近づいている。", "key": "exact：ぴたりと合って狂いがない。正確さの厳密さを指す語"}, {"id": 16, "meaning": "8番が同じ形のナイフを取り出したことに驚き、どこから手に入れたのかと出所を尋ねている新しい証拠の登場に、驚きが先に口から出た反応である。（要確認）", "key": "come from：出てきた元をたどる言い方。出所・由来を聞くときに使う"}, {"id": 17, "meaning": "無記名投票の提案に賛成し、その条件を受け入れる側に回っている短い賛成だが、投票の進め方を変える提案を受け入れたことになる。（要確認）", "key": "check：確認の印を付ける感覚から、了解・賛成の短い返事になる"}, {"id": 18, "meaning": "議論が行き詰まっているとぼやき、広告の仕事の話をして11番の職業まで尋ねる雑談をしている事件から離れた雑談で、場の緊張をほぐす役割もしている。（要確認）", "key": "hung up：引っ掛かって進めない状態。行き詰まりを表す言い回し"}, {"id": 19, "meaning": "広告業界で思いつきの案を試すときの言い回しを紹介し、相手が時計職人だと知って驚いている。仕事の話を笑いに変える、彼の軽い調子が出ている場面である。", "key": "throw it out：外へ放り出して反応を見る。案を試しに出す感覚"}, {"id": 20, "meaning": "向かいの女性が窓越しに刺す場面を見た証言を持ち出し、それで十分ではないかと8番に迫っている目撃証言を決め手として、議論を終わらせたい気持ちが出ている。（要確認）", "key": "enough：必要を満たす量・程度。これで足りる、という判断の語"}, {"id": 21, "meaning": "三目並べを止められて熱くなる3番に、まあ落ち着けと声をかけて場をなだめている争いを止める役を、短い一言で引き受けようとしている。（要確認）", "key": "all right：大丈夫・分かったの合図。ここでは相手を落ち着かせる前置き"}, {"id": 22, "meaning": "何と言われようと、少年が無罪だとはどうしても思えないと有罪の立場を崩さずに言っている証拠の検証が進んでも、結論だけは変えまいとする言い方である。（要確認）", "key": "say what you like：好きなことを言えばいい。相手の反論を受け流す前置き"}, {"id": 23, "meaning": "自分が少年なら、見られていないと賭けてナイフを取りに戻るだろうと、少年の行動を推測している。少年の立場に自分を置いて、行動の理由を組み立てている。", "key": "take a chance：結果が分からない方へ踏み出す。賭けに出る感覚"}, {"id": 24, "meaning": "老人の証言を再現しても何が証明できるのか分からない、老人は少年が走り出るのを見たと言ったはずだと疑問を示している（要確認）", "key": "prove：証拠で示して確かめる。ただ言うのではなく裏付けで示すこと"}, {"id": 25, "meaning": "もしかすると老人は少年を見ていなかったのかもしれない、と8番の説明に半ば乗って口を挟んでいる言い切らずに可能性だけを口にして、周りの反応をうかがっている。（要確認）", "key": "maybe：あり得るかもしれない。断定を避けて可能性だけを置く語"}, {"id": 26, "meaning": "誰かが議論を再開しなければならないと、止まった話し合いを自分から動かそうとしている誰も口を開かない空気に耐えかねて、自分から切り出した形である。（要確認）", "key": "start it off：物事の口火を切る。始まりの一押しを指す言い回し"}, {"id": 27, "meaning": "大して考えていない思いつきだが、試しに出してみると前置きして、自分の案を切り出している案の中身より、出すときの言い回しに仕事柄が出ている。（要確認）", "key": "cutie：かわいいもの、が転じて気の利いた案。ここは自慢げな冗談めかし"}, {"id": 28, "meaning": "自分の案はたいしたものではなかったと、議長の反応を受けてあっさり引いている自分の案に固執せず、軽く引くところが彼らしい。（要確認）", "key": "anyway：とにかく・いずれにせよ。話を切り上げる働きもする"}, {"id": 29, "meaning": "議長の点呼に答えて、有罪と一言だけ宣言している理由は述べず、結論だけを短く示す答え方である。（要確認）", "key": "guilty：罪を負っている状態。有罪という判決の言葉になる"}, {"id": 30, "meaning": "精神科医の証言にあった言葉は、偏った思い込みの傾向という表現だったと議長の説明を補っている。言葉を正確に思い出そうとする、細部へのこだわりが見える。", "key": "tendencies：傾いていく向き。性格や考えの偏りの方向を指す"}, {"id": 31, "meaning": "少年が父親を殺したい気持ちは、本人の意識の下にあったのだと議長の説明に付け加えている。専門家の説明を借りて、少年の動機を説明しようとしている。", "key": "unconscious：意識の外にある。un-は否定で、気付いていない状態"}, {"id": 32, "meaning": "雨が降ってきたのを見て、7番の楽しみにしていた野球の試合は流れるだろうと声をかけている重い議論の合間に、天気と野球の世間話を挟んでいる。（要確認）", "key": "there goes：あれで〜が消えていく。残念な成り行きを言う言い回し"}, {"id": 33, "meaning": "議長が提案を求めたのに対し、夕食にしようと自分の希望を出している。議論より食事を優先したい気持ちが素直に出た提案である。", "key": "dinner：夕食。昼食ではなく一日の主になる食事を指すことが多い"}, {"id": 34, "meaning": "もう一時間続けようという5番の提案に、異存はないと同意している自分から決めず、他人の提案に乗る形の同意である。（要確認）", "key": "OK with me：私の側では問題ない。相手の案を受け入れる返事"}, {"id": 35, "meaning": "ナイフは上から下へ刺さる形だったとして、3番の実演を見たあと反論の余地はないと認めている。実演を見て、刺し方の向きが決め手だと受け取っている。", "key": "argument：言い争いだけでなく、理屈・反論そのものも指す語"}, {"id": 36, "meaning": "8番にどう思うか聞かれ、自分の判断が定まらず分からないと答えている有罪とも無罪とも言えず、判断が揺れていることが分かる。（要確認）", "key": "I don't know：知らない、だけでなく決めかねている返事にもなる"}, {"id": 37, "meaning": "3番に重ねて聞かれても、やはり分からないと繰り返し、判断を避け続けている繰り返すことで、決められない状態そのものを示している。（要確認）", "key": "I don't know：知らない、だけでなく決めかねている返事にもなる"}, {"id": 38, "meaning": "10番と9番の間に立って、少し落ち着けばいいのにと10番をなだめようとしている。体を間に入れて止める、言葉より行動が先の場面である。", "key": "quieted down：騒ぎが静まっていく。downは勢いが下がる方向を表す"}, {"id": 39, "meaning": "証拠が多すぎて整理がつかず、事態が複雑で判断に迷っていると4番に正直に言っている。証拠の多さに圧倒されて、判断を先送りしたくなっている。", "key": "sift：ふるいにかけて分ける。大量の情報から要るものを選り分ける感覚"}, {"id": 40, "meaning": "証拠を順序立てて並べるのは簡単なことではないと、自分の迷いを正当化するように答えている。整理できない理由を、作業の難しさのせいにしている。", "key": "arrange：整えて並べる。散らかったものを順序のある形にする"}, {"id": 41, "meaning": "議長に、自分の投票を有罪へ変えると宣言し、少年は有罪だと思うと言っている。迷いの末に有罪へ戻る、彼の揺れが表れた宣言である。", "key": "changing my vote：自分の票を移す。意見が変わったことを票の動きで示す"}, {"id": 42, "meaning": "意見をころころ変えると3番にからかわれ、待て、そんな言い方をする権利はないと傷ついて言い返している（要確認）", "key": "right：まっすぐ・正しい、が転じて権利。認められた正しさの範囲"}, {"id": 43, "meaning": "女性証人が間違えた可能性はあると認め、無罪に投票すると8番に答えている証言への疑いを受け入れ、最後に無罪側へ移った答えである。（要確認）", "key": "not guilty：罪を負っていない。無罪という判決の言葉になる"}];
-// offline practice
-let pi=0,ptimer=null,phidden=false,order=SEG.map((_,i)=>i);
-function showPractice(){
- const g=SEG[order[pi]];
- $("pno").textContent=g.id+" / "+SEG.length;
- $("pscene").textContent=phidden?"（隠しています。思い出して言ってみてください）":g.scene;
- const m=MEMOS.find(x=>x.id===g.id);if(m){$("pmemo").textContent=m.meaning;$("pkey").textContent=m.key;}
- $("ptime").textContent="目安 "+(g.end-g.start)+"秒　12番の声は "+(g.juror12_start-g.start)+"秒後から";
- document.querySelector("#pbar i").style.width="0%";
-}
-function practiceRun(){
- clearInterval(ptimer);showPractice();
- const g=SEG[order[pi]],dur=(g.end-g.start)*1000,t0=Date.now();beep(660,0.15);
- setTimeout(()=>beep(990,0.25),Math.max(0,(g.juror12_start-g.start)*1000));
- $("pstart").textContent="■ 停止";
- ptimer=setInterval(()=>{
-  const r=(Date.now()-t0)/dur;
-  document.querySelector("#pbar i").style.width=Math.min(100,r*100)+"%";
-  if(r>=1){beep(520,0.3);clearInterval(ptimer);$("pstart").textContent="▶ 練習開始";
-   if(pi+1<order.length){pi++;practiceRun();}}
- },100);
-}
-$("mPractice").onclick=()=>{$("practice").style.display="block";
- ["videobox","now","meta","track","list"].forEach(id=>$(id).style.display="none");
- document.querySelectorAll("#wrap .controls,#wrap .controls2").forEach(e=>{if(!e.closest("#practice"))e.style.display="none";});
- $("mPractice").classList.add("on");$("mVideo").classList.remove("on");showPractice();};
-$("mVideo").onclick=()=>{$("practice").style.display="none";
- ["videobox","now","meta","track"].forEach(id=>$(id).style.display="block");
- document.querySelectorAll("#wrap .controls,#wrap .controls2").forEach(e=>{if(!e.closest("#practice"))e.style.display="grid";});
- $("mVideo").classList.add("on");$("mPractice").classList.remove("on");clearInterval(ptimer);};
-$("pstart").onclick=()=>{if(ptimer&&$("pstart").textContent.includes("停止")){clearInterval(ptimer);ptimer=null;$("pstart").textContent="▶ 練習開始";}else practiceRun();};
-$("pnext").onclick=()=>{if(pi+1<order.length)pi++;showPractice();};
-$("pprev").onclick=()=>{if(pi>0)pi--;showPractice();};
-showPractice();
-
-let actx=null;
-function beep(f=880,d=0.18){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+function beep(f){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
  if(actx.state==="suspended")actx.resume();
- const o=actx.createOscillator(),g=actx.createGain();
- o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(0.25,actx.currentTime);
- g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);
- o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}}
-function speakScene(){const g=SEG[order[pi]];
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("場面"+g.id+"。"+g.scene+"。"+(MEMOS.find(x=>x.id===g.id)||{}).meaning);
- u.lang="ja-JP";u.rate=1.05;speechSynthesis.speak(u);}catch(e){}}
-$("pspeak").onclick=speakScene;
+ const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;
+ g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.35);
+ o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.35);}catch(e){}}
+$("prev").onclick=()=>{if(i>0)i--;clearInterval(timer);show();};
+$("next").onclick=()=>{if(i<42)i++;clearInterval(timer);show();};
+$("speak").onclick=()=>{const g=SEG[i],m=MEMOS.find(x=>x.id===g.id);
+ beep(880);
+ try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(g.scene+"。"+(m?m.meaning:""));
+  u.lang="ja-JP";speechSynthesis.speak(u);}catch(e){}};
+$("start").onclick=()=>{
+ const g=SEG[i];beep(660);
+ setTimeout(()=>beep(990),Math.max(0,(g.juror12_start-g.start)*1000));
+ clearInterval(timer);const t0=Date.now(),dur=(g.end-g.start)*1000;
+ timer=setInterval(()=>{const r=(Date.now()-t0)/dur;
+  document.querySelector("#bar i").style.width=Math.min(100,r*100)+"%";
+  if(r>=1){clearInterval(timer);beep(520);if(i<42){i++;show();}}},100);
+};
+show();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(async()=>{
+ const c=await caches.open("j12-v6");await c.addAll(["./","index.html","manifest.json","icon.svg"]);
+ $("off").textContent="オフライン準備完了";
+}).catch(()=>{$("off").textContent="オフライン準備に失敗。Wi-Fiで開き直してください";});}
 </script></body></html>
