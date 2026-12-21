@@ -66,7 +66,7 @@ button.on{background:var(--brass)!important;color:#fff!important}
 <div class="sub">前の人のセリフから、次の人のセリフまで。全43場面を順に再生します。</div>
 <div id="ticks"></div><div id="prog"></div></header>
 <div id="wrap"><div class="inner">
-<div id="modes"><button id="mVideo" class="on">映像（通信あり）</button><button id="mPractice">練習（オフライン）</button></div>
+<div id="offstate" style="border:1.5px solid var(--brass);color:var(--navy);background:var(--sheet);padding:12px;font-size:16px;font-weight:800;margin-bottom:12px">オフライン準備中… この表示が「準備完了」になるまでWi-Fiで開いたままにしてください</div><div id="modes"><button id="mVideo" class="on">映像（通信あり）</button><button id="mPractice">練習（オフライン）</button></div>
 <div id="practice"><div class="pno" id="pno">1</div><div class="pscene" id="pscene"></div>
 <div class="ptime" id="ptime"></div><div id="pbar"><i></i></div>
 <div class="controls"><button id="pprev">‹ 前</button><button id="pstart" class="main">▶ 練習開始</button><button id="pnext">次 ›</button></div>
@@ -127,7 +127,10 @@ $("speed").onclick=e=>{speed=speed===1?1.25:speed===1.25?0.75:1;
  e.target.textContent="速度 "+speed.toFixed(2).replace(/0$/,"")+"×";
  if(ready)player.setPlaybackRate(speed);};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(async()=>{
+  const c=await caches.open("j12-v3");await c.addAll(["./","index.html","manifest.json","icon.svg"]);
+  document.getElementById("offstate").textContent="オフライン準備完了。機内モードでも練習モードが開けます";
+ }).catch(()=>{document.getElementById("offstate").textContent="オフライン準備に失敗しました。Wi-Fiで開き直してください";});}
 
 // offline practice
 let pi=0,ptimer=null,phidden=false,order=SEG.map((_,i)=>i);
