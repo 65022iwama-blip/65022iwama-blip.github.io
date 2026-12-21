@@ -70,7 +70,7 @@ button.on{background:var(--brass)!important;color:#fff!important}
 <div id="practice"><div class="pno" id="pno">1</div><div class="pscene" id="pscene"></div>
 <div class="ptime" id="ptime"></div><div id="pbar"><i></i></div>
 <div class="controls"><button id="pprev">‹ 前</button><button id="pstart" class="main">▶ 練習開始</button><button id="pnext">次 ›</button></div>
-<div class="controls2"><button id="pshuffle">シャッフル</button><button id="phide">場面を隠す</button><button id="preset">最初から</button></div></div>
+<div class="controls2"><button id="pshuffle">シャッフル</button><button id="phide">場面を隠す</button><button id="preset">最初から</button></div><div class="controls2"><button id="pspeak">場面を声で読む</button><button id="pbeep">合図音テスト</button><button id="pstopvoice">声を止める</button></div></div>
 <div id="videobox"><div class="exhibit"><span>証拠映像</span><span>EXHIBIT A</span></div>
 <div id="player"></div>
 </div><div id="now">場面を選んでください</div><div id="meta"></div>
@@ -128,7 +128,7 @@ $("speed").onclick=e=>{speed=speed===1?1.25:speed===1.25?0.75:1;
  if(ready)player.setPlaybackRate(speed);};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(async()=>{
-  const c=await caches.open("j12-v3");await c.addAll(["./","index.html","manifest.json","icon.svg"]);
+  const c=await caches.open("j12-v4");await c.addAll(["./","index.html","manifest.json","icon.svg"]);
   document.getElementById("offstate").textContent="オフライン準備完了。機内モードでも練習モードが開けます";
  }).catch(()=>{document.getElementById("offstate").textContent="オフライン準備に失敗しました。Wi-Fiで開き直してください";});}
 
@@ -143,12 +143,13 @@ function showPractice(){
 }
 function practiceRun(){
  clearInterval(ptimer);showPractice();
- const g=SEG[order[pi]],dur=(g.end-g.start)*1000,t0=Date.now();
+ const g=SEG[order[pi]],dur=(g.end-g.start)*1000,t0=Date.now();beep(660,0.15);
+ setTimeout(()=>beep(990,0.25),Math.max(0,(g.juror12_start-g.start)*1000));
  $("pstart").textContent="■ 停止";
  ptimer=setInterval(()=>{
   const r=(Date.now()-t0)/dur;
   document.querySelector("#pbar i").style.width=Math.min(100,r*100)+"%";
-  if(r>=1){clearInterval(ptimer);$("pstart").textContent="▶ 練習開始";
+  if(r>=1){beep(520,0.3);clearInterval(ptimer);$("pstart").textContent="▶ 練習開始";
    if(pi+1<order.length){pi++;practiceRun();}}
  },100);
 }
@@ -163,4 +164,18 @@ $("preset").onclick=()=>{order=SEG.map((_,i)=>i);pi=0;showPractice();};
 $("pshuffle").onclick=()=>{order=SEG.map((_,i)=>i).sort(()=>Math.random()-.5);pi=0;showPractice();};
 $("phide").onclick=e=>{phidden=!phidden;e.target.textContent=phidden?"場面を見る":"場面を隠す";showPractice();};
 showPractice();
+
+let actx=null;
+function beep(f=880,d=0.18){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+ if(actx.state==="suspended")actx.resume();
+ const o=actx.createOscillator(),g=actx.createGain();
+ o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(0.25,actx.currentTime);
+ g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);
+ o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}}
+function speakScene(){const g=SEG[order[pi]];
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("場面"+g.id+"。"+g.scene);
+ u.lang="ja-JP";u.rate=1.05;speechSynthesis.speak(u);}catch(e){}}
+$("pspeak").onclick=speakScene;
+$("pbeep").onclick=()=>beep(880,0.25);
+$("pstopvoice").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}};
 </script></body></html>
