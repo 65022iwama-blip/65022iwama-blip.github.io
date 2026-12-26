@@ -1,0 +1,133 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101418">
+<title>ブックマーク実現帳 — X解説アーカイブ</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#101418;--panel:#171d24;--ink:#eef2f0;--mut:#9fb0a8;--line:#2a343e}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:17px;line-height:1.55;padding-bottom:56px}
+header{padding:26px 18px 18px;border-bottom:4px solid #e9c46a;background:linear-gradient(180deg,#141a20,#101418)}
+.kicker{font-size:13px;letter-spacing:.32em;color:#e9c46a;font-weight:700}
+h1{font-size:34px;line-height:1.15;margin:6px 0 8px;letter-spacing:.04em}
+.sub{color:var(--mut);font-size:15px}
+.stats{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.stat{flex:1;min-width:70px;background:var(--panel);border:1px solid var(--line);border-top:4px solid #888;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.want{border-top-color:#e9c46a}.stat.done{border-top-color:#2a9d8f}.stat.skip{border-top-color:#6c7a89}.stat.un{border-top-color:#e76f51}
+.progress{height:10px;background:#232c35;margin-top:12px}
+.progress i{display:block;height:100%;background:#2a9d8f;width:0;transition:width .3s}
+.tools{position:sticky;top:0;z-index:5;background:rgba(16,20,24,.96);padding:12px 14px;border-bottom:1px solid var(--line)}
+#q{width:100%;font-size:18px;padding:14px;background:#fff;color:#101418;border:3px solid #e9c46a;border-radius:0;-webkit-appearance:none}
+.bar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.bar button{flex:1;min-width:64px;padding:13px 2px;font-size:16px;font-weight:700;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:0}
+.bar button.on{background:#e9c46a;color:#101418;border-color:#e9c46a}
+.cats{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.cats button{flex:0 0 auto;padding:9px 12px;font-size:14px;font-weight:700;background:transparent;color:var(--mut);border:2px solid var(--line);border-radius:0}
+.cats button.on{color:#101418}
+main{padding:14px}
+.day{font-size:14px;letter-spacing:.18em;color:var(--mut);margin:20px 2px 8px;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-left:8px solid #888;margin-bottom:12px;padding:14px 14px 12px}
+.card.un{border-style:dashed;border-left-style:solid;opacity:.92}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.tag{font-weight:800;color:#101418;padding:2px 8px;font-size:13px}
+.badge{font-weight:800;color:#fff;background:#e76f51;padding:2px 8px;font-size:13px}
+.card h2{font-size:21px;line-height:1.35;margin:8px 0 4px}
+.author{color:var(--mut);font-size:15px}
+.note{margin-top:8px;font-size:15px;background:#101418;border-left:4px solid #e9c46a;padding:8px 10px}
+.xlink{display:inline-block;margin-top:10px;font-size:15px;font-weight:700;color:#7fd1c0;text-decoration:none;border-bottom:2px solid #7fd1c0;padding-bottom:1px;word-break:break-all}
+.acts{display:flex;gap:6px;margin-top:12px}
+.acts button{flex:1;padding:14px 2px;font-size:16px;font-weight:800;background:#101418;color:var(--mut);border:2px solid var(--line);border-radius:0}
+.acts button.sel-want{background:#e9c46a;color:#101418;border-color:#e9c46a}
+.acts button.sel-done{background:#2a9d8f;color:#fff;border-color:#2a9d8f}
+.acts button.sel-skip{background:#6c7a89;color:#fff;border-color:#6c7a89}
+.empty{padding:40px 10px;text-align:center;color:var(--mut);font-size:17px}
+footer{padding:10px 18px;color:var(--mut);font-size:13px}
+</style></head><body>
+<header>
+<div class="kicker">X BOOKMARKS ARCHIVE</div>
+<h1>ブックマーク実現帳</h1>
+<p class="sub">本気で実現したいものだけを集めた帳面。解説済みを振り返り、やりたい順に実現していく。</p>
+<div class="stats">
+<div class="stat"><b id="s-all">0</b><span>解説済み</span></div>
+<div class="stat want"><b id="s-want">0</b><span>やりたい</span></div>
+<div class="stat done"><b id="s-done">0</b><span>やった</span></div>
+<div class="stat skip"><b id="s-skip">0</b><span>見送り</span></div>
+<div class="stat un"><b id="s-un">0</b><span>未解説</span></div>
+</div>
+<div class="progress"><i id="prog"></i></div>
+</header>
+<div class="tools">
+<input id="q" type="search" placeholder="題・作者・メモで検索（例：ESP32、ローカルLLM）" autocomplete="off">
+<div class="bar" id="bar">
+<button data-f="all" class="on">全部</button><button data-f="want">やりたい</button><button data-f="done">やった</button><button data-f="skip">見送り</button><button data-f="un">未解説</button>
+</div>
+<div class="cats" id="cats"></div>
+</div>
+<main id="list"></main>
+<footer>状態はこの端末の中だけに保存されます（localStorage）。通信はしません。Xリンクを開くときだけ通信します。</footer>
+<script>
+const DATA={"items": [["2026-12-26", "Muse専用PC（隔離環境）", "宮﨑 誠弥 @stcatcom", "https://x.com/stcatcom/status/2135977745272218102", "agent", "買うより先に別ユーザー＋禁止リスト（0円）"], ["2026-12-26", "Devin Max相当30日無料（年齢条件矛盾・今は使わない）", "StudioYebisu @studio_yebisu", "https://x.com/studio_yebisu/status/2135881123196756066", "agent", "規約13歳以上／プライバシー18歳未満不可"], ["2026-12-26", "DESIGN.mdで生成UIを安定させる", "鈴木 政隆 @suzuki7342", "https://x.com/suzuki7342/status/2135719946212815252", "app", "数値トークン＋Neverリスト"], ["2026-12-26", "UIの気持ちよさは細部で決まる", "reck @uni_reck", "https://x.com/uni_reck/status/2135699558745821370", "app", "押下反応100ms以内・意味のある動き"], ["2026-12-26", "AGI時代に必要なのは判断（判断ログ）", "IFDOCO @IFD_OCO", "https://x.com/IFD_OCO/status/2135680520745820193", "biz", "選択肢はAI、採否と理由は自分で記録"], ["2026-12-26", "Grok University（無料講座・Grok Botは18歳以上）", "NewsPicks @NewsPicks_NEWS", "https://x.com/NewsPicks_NEWS/status/2135275098831753682", "agent", "代替：複数エージェント分担（調査／製作／検収）の最小実験"], ["2026-12-25", "スタックチャンAI自宅警備員", "あいびー @AIVIS_GIGER", "https://x.com/AIVIS_GIGER/status/2135331318661607769", "hw", "Pi＋PIR＋カメラが頭脳、M5StackChanが顔と声。合計約3.2万円"], ["2026-12-25", "サイバー水槽（プリズムで魚が浮いて見える）", "Ken W @kenw_2", "https://x.com/kenw_2/status/2127323623757414502", "hw", "ESP32-C3＋ST7789液晶＋30mm立方プリズム。GitHub実装あり"], ["2026-12-24", "LLMの基礎とエージェントの挙動を学ぶ時間", "鈴空スタヂオ @SuzukuStudio", "https://x.com/SuzukuStudio/status/2135388984553734575", "llm", "ローカルLLM観察ラボとして3件まとめて解説"], ["2026-12-24", "大手三社だけでは限界、中華系・ローカルLLMに触れよ", "StudioYebisu @studio_yebisu", "https://x.com/studio_yebisu/status/2135370344815120624", "llm", "Ollama＋qwen2.5:1.5b、API直接・温度観察"], ["2026-12-24", "AIに強くなるにはAPI・ローカルLLM・組み込みを実践", "西村 @ynishi2015", "https://x.com/ynishi2015/status/2135522607386837318", "llm", "最初の一手：ollama --version"], ["2026-12-23", "ローカルLLM単体でFire HDをroot化", "しげくん @siegenom", "https://x.com/siegenom/status/2134504595279982993", "llm", ""], ["2026-12-23", "ESP32-S3をソフトウェアだけで4G携帯電話に「NoModem」", "知序 @ziyouzhixu", "https://x.com/ziyouzhixu/status/2134818575471054853", "hw", "実験室環境のみの留保あり。電波法に注意"], ["2026-12-23", "無検閲ローカルLLMは冗談で済まなくなってきた", "純粋理性肥満@AI哲学 @IP1AWbr9IZxwMNX", "https://x.com/IP1AWbr9IZxwMNX/status/2134629348896579827", "llm", "標準版で十分"], ["2026-12-23", "最先端モデルは今後制限されていくかもしれない", "紺野大地 @_daichikonno", "https://x.com/_daichikonno/status/2134844745470111934", "llm", ""], ["2026-12-23", "MuseのローカルLLMが出ている", "ふうば @fuuba_ai", "https://x.com/fuuba_ai/status/2134568845348397345", "llm", "Glimmer 1.5"], ["2026-12-23", "ESP32で農村の実用問題を解く", "yongge @Michell49473040", "https://x.com/Michell49473040/status/2134929401729212754", "hw", "給水塔・冷蔵倉庫・鶏舎"], ["2026-12-23", "a16z「2027年に起業家が取り組む大きなテーマ」", "Taro Fukuyama @taro_f", "https://x.com/taro_f/status/2135058793406869657", "biz", "AIが物理世界へ／物理設計"], ["2026-12-23", "skills.sh悪性スキル汚染の緊急警告", "DB Goyoung @db_goyoung", "https://x.com/db_goyoung/status/2135052511086334443", "agent", "主張の正確さは未確認"], ["2026-12-23", "学生向けKiro無償提供（高校生は対象外と確認）", "utelecon | 東京大学 @utelecon_pr", "https://x.com/utelecon_pr/status/2134945739302113346", "agent", "18歳以上・対象大学・大学メール認証のみ"], ["2026-12-23", "生成AIで電子工作が捗る、放置部品も有効活用", "ma2ge @ma2ge", "https://x.com/ma2ge/status/2135310143529381942", "hw", ""], ["2026-12-22", "ESP32で普通の製品をスマート化する市場", "yongge @Michell49473040", "https://x.com/Michell49473040/status/2134638732754231582", "hw", "文化祭ゴミ箱の思想"], ["2026-12-22", "Anthropicへの抗議ライセンス「MIT + NO CLAUDE」", "网络皇帝 @ONANIDEVIL", "https://x.com/ONANIDEVIL/status/2134764302104138016", "biz", ""], ["2026-12-22", "匿名マッチングチャットの量産", "KiRura @7KiRura", "https://x.com/7KiRura/status/2134696711226634395", "app", "Vibe Coding＋Cloudflare"], ["2026-12-21", "libgen投稿（海賊版サイトのため手順なし）", "彩葉 @irohrn", "https://x.com/irohrn/status/2133558412550287547", "other", "合法な代替を提示"], ["2026-12-21", "8ドルのDIY ARグラス（プリズムモジュール）", "Ronald van Loon @Ronald_vanLoon", "https://x.com/Ronald_vanLoon/status/2133513313535300004", "xr", "OLED＋レンズ＋半透明板"], ["2026-12-21", "ARグラス批判", "Brad Lynch @SadlyItsBradley", "https://x.com/SadlyItsBradley/status/2133596076305494280", "xr", ""], ["2026-12-21", "ローカルLLM勢がThird Intelligenceへ", "CloudGoat @croudgoat", "https://x.com/croudgoat/status/2133854968503509049", "llm", ""], ["2026-12-21", "触れるホログラム（誇張に注意）", "Next Science @NextScience", "https://x.com/NextScience/status/2133982795458322872", "xr", "空中ディスプレイ＋超音波触覚"], ["2026-12-21", "電子工作の入口がAIで下がった", "りっきー @tbt_28th_Riki", "https://x.com/tbt_28th_Riki/status/2133897028895961260", "hw", ""], ["2026-12-21", "VC10人の20代への助言カード", "Paul Klay @PaulKlayVC", "https://x.com/PaulKlayVC/status/2134283497892438216", "biz", ""], ["2026-12-21", "Glimmer 1.5無検閲化モデル", "Dr.MCY @broadmann", "https://x.com/broadmann/status/2134495802815103307", "llm", "abliteration"], ["2026-12-21", "透明キューブにクジラを泳がせる", "そぞら @sozoraemon", "https://x.com/sozoraemon/status/2134588064291082271", "hw", "プリズム方式（HoloCubic系）"], ["2026-12-21", "Glimmer 1.5「タダで配っていいレベルじゃない」", "ボンド @bond_ai1", "https://x.com/bond_ai1/status/2134526554076287239", "llm", "4ビット版でも約22.1GiB"], ["2026-12-20", "MetaのAIモデル「Muse Glimmer 1.5」が無料公開", "LLMの虜 @llm_toriko", "https://x.com/llm_toriko/status/2134072472110797143", "llm", "24〜32GB級PC向け"], ["2026-12-20", "VR業界全体が苦戦、Vision Proは購入すら難しく", "ギズモード・ジャパン @gizmodojapan", "https://x.com/gizmodojapan/status/2133898884044734544", "xr", ""], ["2026-12-20", "AIは2027年に10倍加速する", "Elad Gil @eladgil", "https://x.com/eladgil/status/2133665154470683001", "biz", ""], ["2026-12-19", "ラズパイiPhone自動化＋MCP「Bamboo Remote」", "林拓海 @moriyorihayash1", "https://x.com/moriyorihayash1/status/2133440708245922115", "hw", "Bluetooth HID"], ["2026-12-19", "AI解釈可能性／Goodfire", "安藤奨馬 @shocolt", "https://x.com/shocolt/status/2133755082927968553", "agent", ""], ["2026-12-19", "ESP32マッチ箱歩行ロボット", "Juno @junomech", "https://x.com/junomech/status/2133553375006355728", "hw", "サーボ歩容はAIに書かせられる"], ["2026-12-18", "第一原理思考", "BookNote @BookNoteApp", "https://x.com/BookNoteApp/status/2132830542512943392", "biz", "5つの質問"], ["2026-12-18", "ミックスドリアリティ", "Aidan Wolf @Aidan_Wolf", "https://x.com/Aidan_Wolf/status/2133112577819619805", "xr", ""], ["2026-12-18", "自作JARVIS", "Nissh @nisshp27", "https://x.com/nisshp27/status/2133300937062322190", "agent", ""], ["2026-12-18", "DeepSeekとClaudeのコンボ", "@kumamoto_mania2", "https://x.com/kumamoto_mania2/status/2133205256456765643", "agent", ""], ["2026-12-18", "AI生成後のリファクタリング", "Fado @fado_dev", "https://x.com/fado_dev/status/2133395368151068823", "agent", ""], ["2026-12-18", "Blender作品集", "Galgirly @glgrly", "https://x.com/glgrly/status/2133521231462932934", "cg", ""], ["2026-12-18", "スマホを声だけで完全操作", "Taishi @taishiyade", "https://x.com/taishiyade/status/2133460108487307457", "agent", "ESP32＋Muse"], ["2026-12-18", "サイバー恐竜ペット", "@gewuerleo", "https://x.com/gewuerleo/status/2133209526677770732", "hw", "プリズム表示の可能性"], ["2026-12-18", "ChatGPT生成オープンワールドゲーム", "Ben South @bnj", "https://x.com/bnj/status/2133297057544970686", "app", ""], ["2026-12-18", "Claude×Obsidian第2の脳", "Loutchone @LiorNsnd", "https://x.com/LiorNsnd/status/2133241475995418694", "agent", ""], ["2026-12-17", "SkydiveのiPhone版自作Stardive", "Daniel @imnotchalk", "https://x.com/imnotchalk/status/2133065780858343562", "app", "ビルドにはXcode入りMacが必要"], ["2026-12-17", "MuseDive for iPhone", "ノトフ @notf", "https://x.com/notf/status/2133046770032918773", "app", "入手方法・価格の記載なし"], ["2026-12-17", "リアルな3Dの工夫（HDR・実写風の目標画像）", "いっしゅ @ish_creative", "https://x.com/ish_creative/status/2133108295720444319", "cg", ""], ["2026-12-16", "ローカルLLM（Ollama）", "金のニワトリ @gosrum", "https://x.com/gosrum/status/2132671486661894460", "llm", ""], ["2026-12-16", "ESP32サイバー花火キューブ", "Geek Lite @QingQ77", "https://x.com/QingQ77/status/2132656259006603473", "hw", "元映像はAI生成の可能性が高い"], ["2026-12-16", "ChatGPT Mac音声操作Skydive", "チャエン @masahirochaen", "https://x.com/masahirochaen/status/2132624794382377015", "agent", ""], ["2026-12-14", "ブックマーク解説 第1回（taishiyade）", "Taishi @taishiyade", "https://x.com/taishiyade/status/2131974850621395061", "other", ""], ["2026-12-14", "ブックマーク解説 第1回（otem_14）", "@otem_14", "https://x.com/otem_14/status/2132075688320774203", "other", ""], ["2026-12-14", "ブックマーク解説 第1回（IlirAliu_）", "@IlirAliu_", "https://x.com/IlirAliu_/status/2132377711846772794", "other", ""]], "unexplained": [["未解説", "ワイヤーフレームだけで高品質UI生成ツール", "mina builds @mina_builds", "https://x.com/mina_builds/status/2135721644912156720", "app", "ツール名を特定できず未解説（Stitchは18歳以上）"], ["未解説", "無制限にAI動画を生成できる無料サイト", "BISHAL @27_bishal", "https://x.com/27_bishal/status/2135400551655616722", "cg", "サイト名を特定できず未解説"], ["未解説", "XRのキラーアプリ動画", "Brad Lynch @SadlyItsBradley", "https://x.com/SadlyItsBradley/status/2135452287459893451", "xr", "投稿本文を特定できず未解説"]]};
+const CATS={llm:["ローカルLLM","#8ecae6"],hw:["電子工作","#2a9d8f"],agent:["AIエージェント","#e9c46a"],xr:["XR・VR","#b388ff"],biz:["起業・思考","#95d5b2"],cg:["3D・映像","#64b5f6"],app:["アプリ・Web","#f4a261"],other:["その他","#adb5bd"]};
+const ALL=DATA.unexplained.map(x=>({d:x[0],t:x[1],a:x[2],u:x[3],c:x[4],n:x[5],un:true}))
+ .concat(DATA.items.map(x=>({d:x[0],t:x[1],a:x[2],u:x[3],c:x[4],n:x[5],un:false})));
+let st={};try{st=JSON.parse(localStorage.getItem('bm-jitsugen')||'{}')}catch(e){}
+let filter='all',cat='all',query='';
+const LABEL={want:'やりたい',done:'やった',skip:'見送り'};
+const catsEl=document.getElementById('cats');
+[['all','全カテゴリ','#e9c46a']].concat(Object.keys(CATS).map(k=>[k,CATS[k][0],CATS[k][1]])).forEach(([k,label,color])=>{
+ const b=document.createElement('button');b.textContent=label;b.dataset.c=k;
+ if(k==='all'){b.className='on';b.style.background=color}
+ b.onclick=()=>{cat=k;[...catsEl.children].forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.style.background=on?color:''});render()};
+ catsEl.appendChild(b);
+});
+document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>{
+ filter=b.dataset.f;
+ document.querySelectorAll('#bar button').forEach(x=>x.classList.toggle('on',x===b));
+ render();
+});
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
+function esc(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function render(){
+ const list=document.getElementById('list');list.innerHTML='';
+ const doneItems=ALL.filter(x=>!x.un);
+ const n=k=>doneItems.filter(x=>st[x.u]===k).length;
+ document.getElementById('s-all').textContent=doneItems.length;
+ document.getElementById('s-want').textContent=n('want');
+ document.getElementById('s-done').textContent=n('done');
+ document.getElementById('s-skip').textContent=n('skip');
+ document.getElementById('s-un').textContent=ALL.filter(x=>x.un).length;
+ document.getElementById('prog').style.width=(doneItems.length?Math.round(n('done')/doneItems.length*100):0)+'%';
+ let shown=0,lastDay='';
+ ALL.forEach(x=>{
+  const s=st[x.u]||'';
+  if(filter==='un'&&!x.un)return;
+  if(filter!=='all'&&filter!=='un'&&(x.un||s!==filter))return;
+  if(cat!=='all'&&x.c!==cat)return;
+  if(query&&!(x.t+' '+x.a+' '+x.n+' '+CATS[x.c][0]).toLowerCase().includes(query))return;
+  shown++;
+  if(x.d!==lastDay){lastDay=x.d;const h=document.createElement('div');h.className='day';h.textContent=x.un?'未解説（解説待ち）':x.d+' 解説';list.appendChild(h)}
+  const color=CATS[x.c][1];
+  const c=document.createElement('article');c.className='card'+(x.un?' un':'');c.style.borderLeftColor=color;
+  c.innerHTML='<div class="meta"><span class="tag" style="background:'+color+'">'+CATS[x.c][0]+'</span>'
+   +(x.un?'<span class="badge">未解説</span>':'<span>'+x.d+'</span>')
+   +'</div><h2>'+esc(x.t)+'</h2><div class="author">'+esc(x.a)+'</div>'
+   +(x.n?'<div class="note">'+esc(x.n)+'</div>':'')
+   +'<a class="xlink" target="_blank" rel="noopener" href="'+x.u+'">元の投稿を開く ↗</a>';
+  if(!x.un){
+   const acts=document.createElement('div');acts.className='acts';
+   ['want','done','skip'].forEach(k=>{
+    const b=document.createElement('button');b.textContent=LABEL[k];
+    if(s===k)b.className='sel-'+k;
+    b.onclick=()=>{st[x.u]=(st[x.u]===k?'':k);try{localStorage.setItem('bm-jitsugen',JSON.stringify(st))}catch(e){}render()};
+    acts.appendChild(b);
+   });
+   c.appendChild(acts);
+  }
+  list.appendChild(c);
+ });
+ if(!shown){const e=document.createElement('div');e.className='empty';e.textContent='条件に合うものがありません。検索やフィルターを変えてみてください。';list.appendChild(e)}
+}
+render();
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>

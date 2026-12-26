@@ -1,0 +1,75 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Xブックマーク深掘り 2026-12-26</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#111827;color:#f9fafb;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:17px;line-height:1.65;padding-bottom:48px}
+header{padding:30px 18px 22px;background:#0b1220;border-bottom:6px solid #f59e0b}.kicker{letter-spacing:.3em;font-size:13px;color:#f59e0b;font-weight:800}h1{font-size:32px;line-height:1.2;margin:8px 0}.sub{color:#cbd5e1}
+main{padding:16px;max-width:860px;margin:auto}.card{background:#fff;color:#111827;border-top:10px solid;margin:0 0 22px;padding:20px 18px;box-shadow:8px 8px 0 rgba(0,0,0,.35)}
+.num{font-size:44px;font-weight:900;line-height:1}.tag{display:inline-block;color:#fff;font-weight:800;padding:4px 10px;margin:10px 0}.card h2{font-size:26px;line-height:1.3;margin:4px 0}.author{color:#475569;font-size:15px}
+h3{font-size:20px;margin:18px 0 6px;border-left:6px solid;padding-left:10px}.concl{font-size:19px;font-weight:700;padding:12px;margin-top:12px}
+ol{padding-left:24px}li{margin:4px 0}.first{color:#fff;font-weight:800;padding:14px;margin-top:16px;font-size:18px}a{color:#0369a1;font-weight:700;word-break:break-all}
+footer{padding:0 18px;color:#94a3b8;font-size:14px;max-width:860px;margin:auto}</style></head><body>
+<header><div class="kicker">X BOOKMARKS DEEP DIVE</div><h1>2026年12月26日 深掘り6件</h1><p class="sub">実装基準：主張の検証・仕組み・必要物と費用・手順・成功判定・失敗時の切り分け・最小試作・最初の一手。未解説1件は理由付きで正直に残しています。</p></header><main><article class="card" style="border-top-color:#0f766e"><div class="num" style="color:#0f766e">01</div>
+<span class="tag" style="background:#0f766e">今すぐ作れる（買わなくてよい）</span><h2>Muse専用PCを1台用意する</h2><div class="author">宮﨑 誠弥 @stcatcom</div>
+<div class="concl" style="background:#ecfdf5">完成形：個人情報のない作業専用環境を切り分け、Museに安心して任せられる範囲を広げること。新しいPC購入が完成形ではない。</div>
+<h3 style="border-color:#0f766e">主張の検証</h3><p>実践例2件を確認：余ったPC（i7-7700/12GB）をTailscale+SSH鍵認証のみで接続し、個人アカウント・顧客データ・本番ログインを置かない運用。中古ノート46,800円の例も『個人情報を入れない』が核。主張は正しいが、買うことが本質ではない。</p>
+<h3 style="border-color:#0f766e">仕組み</h3><p>入力＝指示と必要最小限の前提 → 作業環境（隔離）→ 成果物だけ共有フォルダ/Gitで受け取る。事故が起きても被害範囲が作業用環境の中に閉じる。</p>
+<h3 style="border-color:#0f766e">必要物と費用</h3><p>最小：今のWindows PCの別ユーザーアカウント＋作業専用フォルダ（0円）。本格：余りPC or 中古ノート約4〜5万円＋Tailscale（個人利用無料枠あり）＋OpenSSH Server（Windows標準）。電気代は常時稼働なら月数百円〜。</p>
+<h3 style="border-color:#0f766e">手順</h3><ol><li>作業専用フォルダを1つ決め、個人ファイルと分ける</li><li>別ローカルユーザー（作業用）を作り、そのユーザーでだけ作業させる</li><li>入れてよい物／絶対入れない物リストを書く（メール・金融・学校アカウントは入れない）</li><li>成果物の受け渡しはGitか共有フォルダだけに固定する</li><li>余りPCが手に入ったらTailscale+SSH鍵認証、パスワードログイン禁止へ移行</li></ol>
+<h3 style="border-color:#0f766e">成功判定</h3><p>作業用環境を丸ごと消しても困らない／個人ファイルに触れずにビルド・検証が回る／接続は鍵認証のみでパスワードでは入れない。</p>
+<h3 style="border-color:#0f766e">失敗時の切り分け</h3><p>つながらない→スリープ無効化と蓋を開ける（Wi-Fiアンテナが画面側の機種あり）。鍵が無視される→authorized_keysのアクセス権。ホスト鍵エラー→環境リセット後に再登録。</p>
+<h3 style="border-color:#0f766e">最小試作</h3><p>最小試作（0円・30分）：別ユーザー＋作業フォルダ＋禁止リストを作り、1タスクだけ任せて成果物を受け取る。</p>
+<div class="first" style="background:#0f766e">最初の一手（10分）：『専用PCに入れない物リスト』を5項目書く。これが全ての土台。</div>
+<p style="margin-top:14px"><a href="https://x.com/stcatcom/status/2135977745272218102">元の投稿を開く ↗</a></p></article><article class="card" style="border-top-color:#7c3aed"><div class="num" style="color:#7c3aed">02</div>
+<span class="tag" style="background:#7c3aed">真似しない（今は使わない）</span><h2>ChatGPT連携でDevin Max相当が30日無料</h2><div class="author">StudioYebisu @studio_yebisu</div>
+<div class="concl" style="background:#f5f3ff">完成形：ChatGPT有料プランの枠でDevin（自律コーディングエージェント）を30日使うこと。ただし高校生は今は使わないのが結論。</div>
+<h3 style="border-color:#7c3aed">主張の検証</h3><p>キャンペーン自体は実在：Cognitionが2026-12-23発表、2027-01-03までに連携、Devin無料プラン利用者対象、200ドル分のクラウドクレジット、カード不要。ただし年齢条件が矛盾：利用規約は13歳以上、プライバシーポリシーは『18歳未満はアクセスを止めること』、iPhoneアプリは18+。曖昧な所に登録しない。</p>
+<h3 style="border-color:#7c3aed">仕組み</h3><p>トークンシェアリング：GPTモデル利用分はChatGPTプラン枠（Codexと共通枠）から引かれ、マシン時間等の非モデル部分をDevin側クレジットが負担。無料でもChatGPT枠は消費する。</p>
+<h3 style="border-color:#7c3aed">必要物と費用</h3><p>ChatGPT Go/Plus/Pro/Business（有料）＋GitHubアカウント＋Devin無料アカウント。金銭は追加0円でも、ChatGPT枠消費と年齢条件が実コスト。</p>
+<h3 style="border-color:#7c3aed">手順</h3><ol><li>（18歳になるまで）登録しない。条件の矛盾が解消されるか見守る</li><li>代替：今使えるClaude Code／Museで同じ『自律タスク→PR確認』を回す</li><li>18歳以降：app.devin.ai/chatgpt で連携→GitHub接続→クレジット受取（期限・条件はその時点で再確認）</li><li>ChatGPT設定でDevinの週間上限（10〜100%）を設定して枠を守る</li></ol>
+<h3 style="border-color:#7c3aed">成功判定</h3><p>代替で成功判定：1タスクを任せ、差分を自分で読んで採否を決められたら、この件の学びは回収済み。</p>
+<h3 style="border-color:#7c3aed">失敗時の切り分け</h3><p>枠がすぐ尽きる→上限設定とタスク分割。GitHub新規アカウントが弾かれる例あり。『無料』でもChatGPT枠は減る点を見落とさない。</p>
+<h3 style="border-color:#7c3aed">最小試作</h3><p>最小試作（0円）：小さな修正1件をエージェントに任せ、差分レビューの型（読む→テスト→採否）を作る。</p>
+<div class="first" style="background:#7c3aed">最初の一手（10分）：使わない理由を1行メモし、代替タスクを1件決める。期限（1/3）に釣られて登録しない。</div>
+<p style="margin-top:14px"><a href="https://x.com/studio_yebisu/status/2135881123196756066">元の投稿を開く ↗</a></p></article><article class="card" style="border-top-color:#b45309"><div class="num" style="color:#b45309">03</div>
+<span class="tag" style="background:#b45309">未解説（先に調べる）</span><h2>ワイヤーフレームだけで高品質UI生成ツール</h2><div class="author">mina builds @mina_builds</div>
+<div class="concl" style="background:#fffbeb">未解説として残す：紹介ツールの名前を特定できず、料金・年齢条件・出力形式を検証できなかったため、推測で解説しない。</div>
+<h3 style="border-color:#b45309">主張の検証</h3><p>確認できた範囲：同種ツールは実在する（Google Stitch＝無料だが18歳以上・英語のみ、UX Pilot＝無料枠あり有料$29/月〜、Uizard＝手書きワイヤーフレーム変換）。ただし投稿のツールがどれかは未確認。Stitchは高校生対象外。</p>
+<h3 style="border-color:#b45309">仕組み</h3><p>一般形：ワイヤーフレーム画像／文章 → レイアウト・色・部品をAIが補完 → 編集可能な画面やHTML/CSSを出力。構造は人間、見た目の補完はAI、という分担が核。</p>
+<h3 style="border-color:#b45309">必要物と費用</h3><p>未確認（ツール特定後に確定）。代替の費用感：Stitch無料（18+）、UX Pilot無料枠／Pro $29/月、Uizard無料枠あり。</p>
+<h3 style="border-color:#b45309">手順</h3><ol><li>投稿のリンク先・ツール名を特定する（次回読み直し時）</li><li>料金・年齢・日本可否・出力形式（Figma/コード）を公式で確認</li><li>同じワイヤーフレーム1枚で生成し、直し量を測る</li></ol>
+<h3 style="border-color:#b45309">成功判定</h3><p>判定基準：生成画面の『直す箇所の数』が、自分で作るより少ないこと。綺麗さだけでは判定しない。</p>
+<h3 style="border-color:#b45309">失敗時の切り分け</h3><p>見た目は綺麗でも部品がバラバラ／状態（空・エラー・読み込み）が無い、が典型。DESIGN.md（04）と組み合わせると安定する。</p>
+<h3 style="border-color:#b45309">最小試作</h3><p>最小試作（代替・0円）：紙にワイヤーフレームを描き、Claude Codeに画像＋DESIGN.mdでHTML化させる。</p>
+<div class="first" style="background:#b45309">最初の一手（10分）：作りたい画面1枚を紙に四角だけで描く。ツールが何でも入力は同じ。</div>
+<p style="margin-top:14px"><a href="https://x.com/mina_builds/status/2135721644912156720">元の投稿を開く ↗</a></p></article><article class="card" style="border-top-color:#0369a1"><div class="num" style="color:#0369a1">04</div>
+<span class="tag" style="background:#0369a1">今すぐ作れる</span><h2>DESIGN.mdにルールを書けば生成が安定する</h2><div class="author">鈴木 政隆 @suzuki7342</div>
+<div class="concl" style="background:#f0f9ff">完成形：プロジェクト直下にDESIGN.mdを置き、毎回の生成が同じ色・文字・余白・禁止事項に従う状態。</div>
+<h3 style="border-color:#0369a1">主張の検証</h3><p>裏付けあり：Google Stitch発の形式で、Claude Code等が文脈として読む。実践記事でも『数値で書く・短く具体的に・禁止リストが効く』と一致。雰囲気の言葉だけでは効かない点も共通。</p>
+<h3 style="border-color:#0369a1">仕組み</h3><p>AGENTS.mdが『どう働くか』、DESIGN.mdが『どう見せるか』。トークン（色HEX・文字サイズ・余白単位）＋部品ルール＋Neverリストを生成前に読ませ、迷う隙間を消す。</p>
+<h3 style="border-color:#0369a1">必要物と費用</h3><p>0円。テキストファイル1枚だけ。年齢・登録・通信なし。</p>
+<h3 style="border-color:#0369a1">手順</h3><ol><li>色を用途名+HEXで5色以内に決める（背景・文字・アクセント・境界・意味色）</li><li>文字：本文17px以上・見出し20px以上・太さ・行間を数値で書く</li><li>余白の単位（例8px）と角の扱い（直角）を書く</li><li>部品：ボタン・カード・入力の形を1行ずつ書く</li><li>Neverリスト：角丸・グラデーション・絵文字アイコン等、やらない事を書く</li><li>指示文で『DESIGN.mdに従って』と明示する（置くだけで読むと期待しない）</li></ol>
+<h3 style="border-color:#0369a1">成功判定</h3><p>同じ指示で2画面作り、色・文字・余白が揃う／禁止事項が混入しない。</p>
+<h3 style="border-color:#0369a1">失敗時の切り分け</h3><p>効かない→ファイル名を明示、ルールが長すぎる→短く数値化、2枚混ぜる→衝突するので1枚に絞る。</p>
+<h3 style="border-color:#0369a1">最小試作</h3><p>最小試作（15分）：このブックマーク帳用のDESIGN.mdを書き、カード1枚を生成して比べる。</p>
+<div class="first" style="background:#0369a1">最初の一手（10分）：Neverリストを5行書く。禁止が一番効く。</div>
+<p style="margin-top:14px"><a href="https://x.com/suzuki7342/status/2135719946212815252">元の投稿を開く ↗</a></p></article><article class="card" style="border-top-color:#be185d"><div class="num" style="color:#be185d">05</div>
+<span class="tag" style="background:#be185d">今すぐ作れる</span><h2>UIの『気持ちよさ』は細部で決まる</h2><div class="author">reck @uni_reck</div>
+<div class="concl" style="background:#fdf2f8">完成形：押した瞬間に反応し、動きに意味があり、余白と整列が目に合う画面。装飾を増やすことではない。</div>
+<h3 style="border-color:#be185d">主張の検証</h3><p>実践知と一致：マイクロインタラクションはトリガー→ルール→フィードバックの組で、100ms以内の反応が『即座』と感じられる。見出しの折り返し調整、同心の角、光学整列、途中変更できる遷移など、検証可能な細部の集合。</p>
+<h3 style="border-color:#be185d">仕組み</h3><p>気持ちよさ＝予測通り＋即時＋一貫。押す→すぐ色/位置が変わる→結果が見える、の遅延とズレを消すと『作り込まれた感』になる。</p>
+<h3 style="border-color:#be185d">必要物と費用</h3><p>0円。CSSのtransitionと数値調整だけ。</p>
+<h3 style="border-color:#be185d">手順</h3><ol><li>ボタンの押下反応を60〜100msで付ける（色変化＋わずかな沈み）</li><li>遷移はtransitionで途中変更可能にし、keyframeの再始動を避ける</li><li>出現は要素ごとに約100msずらす。退出は150msで控えめに</li><li>見出しにtext-wrap:balance、本文にpretty</li><li>整列は数値でなく見た目で最終調整（アイコン横の余白等）</li><li>動きを減らす設定（prefers-reduced-motion）でも壊れないようにする</li></ol>
+<h3 style="border-color:#be185d">成功判定</h3><p>連打・途中キャンセルで壊れない／反応が遅れて感じない／動きを切っても操作できる。</p>
+<h3 style="border-color:#be185d">失敗時の切り分け</h3><p>派手すぎる→意味のない動きを切る。重い→blurと影を減らす。scale(0)から出すとゴムっぽい→0.9から。</p>
+<h3 style="border-color:#be185d">最小試作</h3><p>最小試作（20分）：既存画面のボタン1種に押下反応と出現のずらしだけ入れて比べる。</p>
+<div class="first" style="background:#be185d">最初の一手（10分）：一番押すボタンに押下反応を付ける。</div>
+<p style="margin-top:14px"><a href="https://x.com/uni_reck/status/2135699558745821370">元の投稿を開く ↗</a></p></article><article class="card" style="border-top-color:#166534"><div class="num" style="color:#166534">06</div>
+<span class="tag" style="background:#166534">今すぐ作れる（習慣として）</span><h2>AGI時代に必要なのはツールではなく判断</h2><div class="author">IFDOCO @IFD_OCO</div>
+<div class="concl" style="background:#f0fdf4">完成形：AIに選択肢を出させ、採否と理由を自分で決めて記録する『判断ログ』が回っている状態。</div>
+<h3 style="border-color:#166534">主張の検証</h3><p>意見だが筋は通る：生成が安くなるほど『何を選ぶか・何を捨てるか』の価値が上がる。問い・判断・言語化を挙げる論考とも一致。ただし判断は知識なしには育たない。ツール習熟を捨てる話ではない。</p>
+<h3 style="border-color:#166534">仕組み</h3><p>入力＝選択肢と根拠（AIが高速生成）→ 判断＝目的・制約・好みで選ぶ（人間）→ 結果を記録して次回の基準を更新。記録が無いと判断は上達しない。</p>
+<h3 style="border-color:#166534">必要物と費用</h3><p>0円。メモ1ファイルだけ。</p>
+<h3 style="border-color:#166534">手順</h3><ol><li>決める前に『目的・制約・捨てる条件』を3行書く</li><li>AIには結論でなく選択肢3つと各欠点を出させる</li><li>自分で選び、理由を1行で記録する（日付・選択・理由・結果予測）</li><li>1週間後に結果を追記し、予測とのズレを見る</li><li>外れた判断は基準を書き換える。消さない</li></ol>
+<h3 style="border-color:#166534">成功判定</h3><p>過去の判断を理由付きで振り返れる／同じ失敗の繰り返しが減る／AIの提案を理由なく採用しなくなる。</p>
+<h3 style="border-color:#166534">失敗時の切り分け</h3><p>記録が続かない→1行に縮める。AIに結論まで委ねる→選択肢止まりに戻す。結果を書かない→予測の検証が消える。</p>
+<h3 style="border-color:#166534">最小試作</h3><p>最小試作（今日）：直近の決定1件を『選択・理由・予測』3行で記録する。</p>
+<div class="first" style="background:#166534">最初の一手（10分）：判断ログのファイルを作り、今日の決定を1件書く。</div>
+<p style="margin-top:14px"><a href="https://x.com/IFD_OCO/status/2135680520745820193">元の投稿を開く ↗</a></p></article></main><footer>オフラインで開けます。外部通信はXリンクを開くときだけです。iPhone実機表示は未確認です。</footer></body></html>
